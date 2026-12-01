@@ -14,6 +14,7 @@
 
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/iajeiajiibocdhcdhopeckdalaeeihln?style=flat-square&color=4285F4&logo=google-chrome&logoColor=white)](https://chromewebstore.google.com/detail/iajeiajiibocdhcdhopeckdalaeeihln)
 [![Manifest Version](https://img.shields.io/badge/manifest-v3-0288d1?style=flat-square)](https://developer.chrome.com/docs/extensions/mv3/intro/)
+[![License: GPL-3.0](https://img.shields.io/github/license/lorenzovitale1/webex_assistant?style=flat-square&color=blue)](LICENSE)
 
 **Polimi Webex Assistant** è un'estensione per Google Chrome (e browser basati su Chromium) sviluppata per migliorare radicalmente l'esperienza di fruizione delle lezioni registrate e dei video su **Webex**, **Microsoft Stream (SharePoint)** e sul portale **RecMan di Polimi**.
 
@@ -102,3 +103,16 @@ Il progetto è strutturato in modo leggero e performante senza l'uso di framewor
 ## 🐛 Supporto e Segnalazioni
 
 Per segnalare problemi o proporre miglioramenti, è possibile aprire una **[Issue](https://github.com/lorenzovitale1/webex_assistant/issues)** all'interno di questa repository.
+
+---
+
+## 📜 Licenza e Attribuzione
+
+Copyright © 2026 Lorenzo Vitale.
+
+Questo progetto è distribuito con licenza **[GNU GPL v3.0](LICENSE)**, con un **termine aggiuntivo di attribuzione** ai sensi della Sezione 7(b) (vedi [NOTICE](NOTICE)).
+
+Puoi usare, modificare e ridistribuire il codice, anche in altri progetti, a queste condizioni:
+*   l'opera derivata deve essere rilasciata anch'essa sotto GPL v3.0, con il codice sorgente disponibile;
+*   devi mantenere l'attribuzione **"Based on Polimi Webex Assistant by Lorenzo Vitale"** con il link a questo repository, nei file sorgente che contengono il codice e nei crediti del tuo progetto (ad esempio nel README);
+*   devi includere i file `LICENSE` e `NOTICE`.

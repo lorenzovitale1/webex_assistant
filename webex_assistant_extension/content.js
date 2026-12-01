@@ -1,3 +1,17 @@
+/*
+ * Polimi Webex Assistant
+ * Copyright (C) 2026 Lorenzo Vitale
+ * https://github.com/lorenzovitale1/webex_assistant
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License version 3 or later, with
+ * the additional attribution term under Section 7(b) set out in the NOTICE
+ * file. See the LICENSE and NOTICE files in the repository root.
+ *
+ * Any copy or derivative of this code must preserve this notice and the
+ * attribution: "Based on Polimi Webex Assistant by Lorenzo Vitale".
+ */
+
 let config = {
     studentEmail: "",
     speed: 1.0,
