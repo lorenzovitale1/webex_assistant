@@ -97,8 +97,8 @@ Utile per testare modifiche locali o versioni non ancora pubblicate:
 
 Il progetto è strutturato in modo leggero e performante senza l'uso di framework esterni:
 *   `manifest.json`: Definisce le autorizzazioni (storage), i pattern di attivazione dell'estensione per i domini Webex, SharePoint e RecMan Polimi utilizzando le specifiche **Manifest V3**.
-*   [content.js](file:///C:/Users/Lorenzo/IdeaProjects/webex_assistant/webex_assistant_extension/content.js): Script iniettato nelle pagine web. Si occupa del rilevamento dei video, della gestione dell'AudioContext, del calcolo del tempo rimanente e dell'iniezione dell'interfaccia nel player.
-*   [popup.html](file:///C:/Users/Lorenzo/IdeaProjects/webex_assistant/webex_assistant_extension/popup.html) & [popup.js](file:///C:/Users/Lorenzo/IdeaProjects/webex_assistant/webex_assistant_extension/popup.js): Definiscono l'interfaccia grafica popup dell'estensione (gestione dello stato, regolazione dei parametri in tempo reale tramite messaggistica inter-script).
+*   [content.js](webex_assistant_extension/content.js): Script iniettato nelle pagine web. Si occupa del rilevamento dei video, della gestione dell'AudioContext, del calcolo del tempo rimanente e dell'iniezione dell'interfaccia nel player.
+*   [popup.html](webex_assistant_extension/popup.html) & [popup.js](webex_assistant_extension/popup.js): Definiscono l'interfaccia grafica popup dell'estensione (gestione dello stato, regolazione dei parametri in tempo reale tramite messaggistica inter-script).
 
 ## 🐛 Supporto e Segnalazioni
 
