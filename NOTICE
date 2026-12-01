@@ -1,0 +1,48 @@
+Polimi Webex Assistant
+Copyright (C) 2026 Lorenzo Vitale
+https://github.com/lorenzovitale1/webex_assistant
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version, with the additional term set out below. See the LICENSE
+file for the full text of the GNU General Public License version 3.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+more details.
+
+
+ADDITIONAL TERM UNDER SECTION 7(b) OF THE GNU GPL VERSION 3
+-----------------------------------------------------------
+
+Pursuant to Section 7(b) of the GNU General Public License version 3, the
+following author attribution must be preserved by anyone who conveys this
+program, a modified version of it, or any work that contains this program
+or any part of its source code:
+
+    Based on Polimi Webex Assistant by Lorenzo Vitale
+    https://github.com/lorenzovitale1/webex_assistant
+
+The attribution must be preserved:
+
+  1. in the source files that contain code taken from this program, next
+     to that code or in the file header; and
+  2. in the Appropriate Legal Notices displayed by the work, if any, and in
+     the credits or acknowledgements section of the work's documentation
+     (for example its README), if it has one.
+
+This NOTICE file must be distributed together with the LICENSE file in any
+copy or derivative of this program.
+
+
+TERMINE AGGIUNTIVO (riassunto in italiano)
+------------------------------------------
+
+Ai sensi della Sezione 7(b) della GNU GPL v3, chi distribuisce questo
+programma, una sua versione modificata o un'opera che ne contiene parti di
+codice deve mantenere l'attribuzione "Based on Polimi Webex Assistant by
+Lorenzo Vitale" con il link al repository, nei file sorgente interessati e
+nei crediti dell'opera (ad esempio nel README). In caso di dubbio fa fede
+il testo inglese qui sopra.
