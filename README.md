@@ -70,7 +70,7 @@ La modalità scura cambia il popup e le pagine di Webex e RecMan. Puoi attivarla
 2. Clicca su **Aggiungi** e poi su **Aggiungi estensione**.
 3. Dall'icona del puzzle in alto a destra, fissa l'estensione per averla sempre a portata di mano.
 
-Funziona su Chrome e sui browser basati su Chromium. Gli aggiornamenti arrivano da soli.
+Funziona su Chrome e sui browser basati su Chromium. Gli aggiornamenti arrivano da soli. L'interfaccia è in italiano o in inglese, secondo la lingua del browser.
 
 <details>
 <summary><b>Installazione manuale, senza lo store</b></summary>
@@ -112,7 +112,8 @@ Manifest V3, JavaScript senza framework né dipendenze.
 | [silence.js](webex_assistant_extension/silence.js) | Soglia automatica, punto di ripresa e stima del tempo |
 | [time-pill.js](webex_assistant_extension/time-pill.js) | Pillola del tempo rimanente nel player |
 | [popup.html](webex_assistant_extension/popup.html), [popup.js](webex_assistant_extension/popup.js) | Interfaccia del popup |
-| [silence.test.js](tests/silence.test.js) | Test |
+| [_locales](webex_assistant_extension/_locales) | Testi in italiano e in inglese |
+| [tests](tests) | Test |
 
 </details>
 

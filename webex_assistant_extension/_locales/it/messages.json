@@ -1,0 +1,158 @@
+{
+  "description": {
+    "message": "Guarda le lezioni registrate in meno tempo: salta i silenzi, cambia velocità e vedi a che ora finisci. Webex, SharePoint, RecMan."
+  },
+  "speed": {
+    "message": "Velocità"
+  },
+  "speedHint": {
+    "message": "La velocità di base del video"
+  },
+  "timeRemaining": {
+    "message": "Tempo rimanente"
+  },
+  "timeRemainingHint": {
+    "message": "Tiene conto della velocità e dei silenzi saltati"
+  },
+  "speedRange": {
+    "message": "Da 0.25× a 10×"
+  },
+  "resetSpeed": {
+    "message": "Torna a 1×"
+  },
+  "skipSilences": {
+    "message": "Salta i silenzi"
+  },
+  "skipSilencesHint": {
+    "message": "Salta automaticamente i silenzi nel video"
+  },
+  "skipValues": {
+    "message": "Valori dello skip"
+  },
+  "timeInPlayer": {
+    "message": "Tempo nel player"
+  },
+  "timeInPlayerHint": {
+    "message": "Mostra il tempo rimanente nella barra del video"
+  },
+  "darkMode": {
+    "message": "Modalità scura"
+  },
+  "darkModeHint": {
+    "message": "Inverte i colori delle pagine. Apri la freccia per scegliere i siti"
+  },
+  "darkModeSites": {
+    "message": "Siti in modalità scura"
+  },
+  "darkModeWebex": {
+    "message": "Modalità scura su Webex"
+  },
+  "darkModeRecman": {
+    "message": "Modalità scura su RecMan Polimi"
+  },
+  "autoLogin": {
+    "message": "Login automatico"
+  },
+  "autoLoginHint": {
+    "message": "Accede a Webex con la tua email istituzionale"
+  },
+  "automatic": {
+    "message": "Automatico"
+  },
+  "automaticHint": {
+    "message": "Riconosce da solo il rumore di fondo e la voce del docente"
+  },
+  "automaticNote": {
+    "message": "Se sposti un valore passi al manuale"
+  },
+  "threshold": {
+    "message": "Soglia volume"
+  },
+  "thresholdHint": {
+    "message": "Sotto questa percentuale di volume, il video viene considerato in 'silenzio'"
+  },
+  "skipDelay": {
+    "message": "Ritardo skip"
+  },
+  "skipDelayHint": {
+    "message": "Quanti secondi di silenzio ininterrotto devono passare prima che il video acceleri"
+  },
+  "skipSpeed": {
+    "message": "Velocità di skip"
+  },
+  "skipSpeedHint": {
+    "message": "La velocità a cui andrà il video durante i silenzi"
+  },
+  "emailPlaceholder": {
+    "message": "nome@mail.polimi.it"
+  },
+  "webexEmail": {
+    "message": "Email Webex"
+  },
+  "saveEmail": {
+    "message": "Salva email"
+  },
+  "reportProblem": {
+    "message": "Segnala un problema"
+  },
+  "info": {
+    "message": "Informazioni"
+  },
+  "close": {
+    "message": "Chiudi"
+  },
+  "version": {
+    "message": "Versione"
+  },
+  "createdBy": {
+    "message": "Creato da"
+  },
+  "sourceCode": {
+    "message": "Codice sorgente"
+  },
+  "license": {
+    "message": "Licenza"
+  },
+  "yourData": {
+    "message": "I tuoi dati"
+  },
+  "onlyOnDevice": {
+    "message": "solo su questo dispositivo"
+  },
+  "skipOff": {
+    "message": "Spento"
+  },
+  "manualValues": {
+    "message": "Valori manuali"
+  },
+  "timeShown": {
+    "message": "Visibile"
+  },
+  "timeHidden": {
+    "message": "Nascosto"
+  },
+  "darkOn": {
+    "message": "Attiva"
+  },
+  "darkOff": {
+    "message": "Spenta"
+  },
+  "loginOn": {
+    "message": "Attivo"
+  },
+  "addEmail": {
+    "message": "Aggiungi email"
+  },
+  "untilEnd": {
+    "message": "alla fine"
+  },
+  "skippingPause": {
+    "message": "Salto la pausa"
+  },
+  "endsAt": {
+    "message": "Finisci alle"
+  },
+  "savedTime": {
+    "message": "Risparmi con i silenzi"
+  }
+}

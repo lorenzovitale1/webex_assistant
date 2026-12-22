@@ -483,68 +483,68 @@
     <main>
         <section class="speed glass">
             <div class="speed-top">
-                <div title="La velocità di base del video">
-                    <span class="soft">Velocità</span>
+                <div title="__MSG_speedHint__">
+                    <span class="soft">__MSG_speed__</span>
                     <span class="number" id="speed-label">1×</span>
                 </div>
-                <div style="text-align: right;" title="Tiene conto della velocità e dei silenzi saltati">
-                    <span class="soft">Tempo rimanente</span>
+                <div style="text-align: right;" title="__MSG_timeRemainingHint__">
+                    <span class="soft">__MSG_timeRemaining__</span>
                     <span class="number" id="remaining-time-label">--:--</span>
                 </div>
             </div>
-            <input type="range" id="speed-slider" min="0.25" max="10" step="0.25" value="1" aria-label="Velocità">
+            <input type="range" id="speed-slider" min="0.25" max="10" step="0.25" value="1" aria-label="__MSG_speed__">
             <div class="speed-bottom">
-                <span class="soft">Da 0.25× a 10×</span>
-                <button class="pill" id="reset-btn">Torna a 1×</button>
+                <span class="soft">__MSG_speedRange__</span>
+                <button class="pill" id="reset-btn">__MSG_resetSpeed__</button>
             </div>
         </section>
 
         <div class="tiles">
-            <div class="tile glass" title="Salta automaticamente i silenzi nel video">
-                <input type="checkbox" class="hit" id="silence-toggle" aria-label="Salta i silenzi">
+            <div class="tile glass" title="__MSG_skipSilencesHint__">
+                <input type="checkbox" class="hit" id="silence-toggle" aria-label="__MSG_skipSilences__">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
                     stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 6v12l7-6zM12 6v12l7-6zM21 6v12"></path>
                 </svg>
                 <button class="chevron" aria-expanded="false" aria-controls="silence-options"
-                    aria-label="Valori dello skip">
+                    aria-label="__MSG_skipValues__">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m6 9 6 6 6-6"></path>
                     </svg>
                 </button>
-                <div><strong>Salta i silenzi</strong><span class="soft" id="silence-note"></span></div>
+                <div><strong>__MSG_skipSilences__</strong><span class="soft" id="silence-note"></span></div>
             </div>
 
-            <div class="tile glass" title="Mostra il tempo rimanente nella barra del video">
-                <input type="checkbox" class="hit" id="remaining-time-toggle" aria-label="Tempo nel player">
+            <div class="tile glass" title="__MSG_timeInPlayerHint__">
+                <input type="checkbox" class="hit" id="remaining-time-toggle" aria-label="__MSG_timeInPlayer__">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
                     stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="8.5"></circle>
                     <path d="M12 7.5V12l3 2"></path>
                 </svg>
-                <div><strong>Tempo nel player</strong><span class="soft" id="time-note"></span></div>
+                <div><strong>__MSG_timeInPlayer__</strong><span class="soft" id="time-note"></span></div>
             </div>
 
-            <div class="tile glass" title="Inverte i colori delle pagine. Apri la freccia per scegliere i siti">
-                <input type="checkbox" class="hit" id="dark-mode-toggle" aria-label="Modalità scura">
+            <div class="tile glass" title="__MSG_darkModeHint__">
+                <input type="checkbox" class="hit" id="dark-mode-toggle" aria-label="__MSG_darkMode__">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
                     stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"></path>
                 </svg>
                 <button class="chevron" aria-expanded="false" aria-controls="dark-mode-options"
-                    aria-label="Siti in modalità scura">
+                    aria-label="__MSG_darkModeSites__">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m6 9 6 6 6-6"></path>
                     </svg>
                 </button>
-                <div><strong>Modalità scura</strong><span class="soft" id="dark-note"></span></div>
+                <div><strong>__MSG_darkMode__</strong><span class="soft" id="dark-note"></span></div>
             </div>
 
-            <div class="tile glass" id="login-tile" title="Accede a Webex con la tua email istituzionale">
+            <div class="tile glass" id="login-tile" title="__MSG_autoLoginHint__">
                 <button class="hit" aria-expanded="false" aria-controls="login-options"
-                    aria-label="Login automatico"></button>
+                    aria-label="__MSG_autoLogin__"></button>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
                     stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="8.5" r="3.8"></circle>
@@ -556,50 +556,50 @@
                         <path d="m6 9 6 6 6-6"></path>
                     </svg>
                 </span>
-                <div><strong>Login automatico</strong><span class="soft" id="login-note"></span></div>
+                <div><strong>__MSG_autoLogin__</strong><span class="soft" id="login-note"></span></div>
             </div>
         </div>
 
         <section class="panel glass" id="silence-options" hidden>
             <div class="row">
-                <div title="Riconosce da solo il rumore di fondo e la voce del docente">
-                    Automatico
-                    <span class="soft">Se sposti un valore passi al manuale</span>
+                <div title="__MSG_automaticHint__">
+                    __MSG_automatic__
+                    <span class="soft">__MSG_automaticNote__</span>
                 </div>
                 <span class="switch">
-                    <input type="checkbox" id="auto-silence-toggle" aria-label="Automatico">
+                    <input type="checkbox" id="auto-silence-toggle" aria-label="__MSG_automatic__">
                     <span class="knob"></span>
                 </span>
             </div>
             <div class="value">
-                <span title="Sotto questa percentuale di volume, il video viene considerato in 'silenzio'">Soglia volume</span>
+                <span title="__MSG_thresholdHint__">__MSG_threshold__</span>
                 <span id="threshold-label"></span>
             </div>
-            <input type="range" id="threshold-slider" min="0" max="60" step="0.1" value="2" aria-label="Soglia volume">
+            <input type="range" id="threshold-slider" min="0" max="60" step="0.1" value="2" aria-label="__MSG_threshold__">
             <div class="value">
-                <span title="Quanti secondi di silenzio ininterrotto devono passare prima che il video acceleri">Ritardo skip</span>
+                <span title="__MSG_skipDelayHint__">__MSG_skipDelay__</span>
                 <span id="duration-label"></span>
             </div>
-            <input type="range" id="duration-slider" min="0" max="3" step="0.1" value="1" aria-label="Ritardo skip">
+            <input type="range" id="duration-slider" min="0" max="3" step="0.1" value="1" aria-label="__MSG_skipDelay__">
             <div class="value">
-                <span title="La velocità a cui andrà il video durante i silenzi">Velocità di skip</span>
+                <span title="__MSG_skipSpeedHint__">__MSG_skipSpeed__</span>
                 <span id="skip-speed-label"></span>
             </div>
-            <input type="range" id="skip-speed-slider" min="2" max="16" step="0.5" value="8" aria-label="Velocità di skip">
+            <input type="range" id="skip-speed-slider" min="2" max="16" step="0.5" value="8" aria-label="__MSG_skipSpeed__">
         </section>
 
         <section class="panel glass" id="dark-mode-options" hidden>
             <div class="row">
                 Webex
                 <span class="switch">
-                    <input type="checkbox" id="dark-webex-toggle" aria-label="Modalità scura su Webex">
+                    <input type="checkbox" id="dark-webex-toggle" aria-label="__MSG_darkModeWebex__">
                     <span class="knob"></span>
                 </span>
             </div>
             <div class="row">
                 RecMan Polimi
                 <span class="switch">
-                    <input type="checkbox" id="dark-recman-toggle" aria-label="Modalità scura su RecMan Polimi">
+                    <input type="checkbox" id="dark-recman-toggle" aria-label="__MSG_darkModeRecman__">
                     <span class="knob"></span>
                 </span>
             </div>
@@ -607,16 +607,16 @@
 
         <section class="panel glass" id="login-options" hidden>
             <div class="email">
-                <input type="email" id="student-email" placeholder="nome@mail.polimi.it" autocomplete="off"
-                    aria-label="Email Webex">
-                <button id="save-email-btn" title="Salva email" aria-label="Salva email"></button>
+                <input type="email" id="student-email" placeholder="__MSG_emailPlaceholder__" autocomplete="off"
+                    aria-label="__MSG_webexEmail__">
+                <button id="save-email-btn" title="__MSG_saveEmail__" aria-label="__MSG_saveEmail__"></button>
             </div>
         </section>
     </main>
 
     <footer>
-        <a href="https://github.com/lorenzovitale1/webex_assistant/issues" target="_blank">Segnala un problema</a>
-        <button id="info-btn" title="Informazioni" aria-label="Informazioni">
+        <a href="https://github.com/lorenzovitale1/webex_assistant/issues" target="_blank">__MSG_reportProblem__</a>
+        <button id="info-btn" title="__MSG_info__" aria-label="__MSG_info__">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round">
                 <circle cx="12" cy="12" r="9.5"></circle>
@@ -626,7 +626,7 @@
     </footer>
 
     <dialog id="info" aria-labelledby="info-title">
-        <button id="info-close" aria-label="Chiudi">
+        <button id="info-close" aria-label="__MSG_close__">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
                 stroke-linecap="round">
                 <path d="M5 5l14 14M19 5 5 19"></path>
@@ -635,10 +635,10 @@
         <img src="icons/icon128.png" alt="" width="56" height="56">
         <h2 id="info-title">Polimi Webex Assistant</h2>
         <span class="soft" id="version"></span>
-        <div class="row">Creato da <a href="https://github.com/lorenzovitale1" target="_blank">Lorenzo Vitale</a></div>
-        <div class="row">Codice sorgente <a href="https://github.com/lorenzovitale1/webex_assistant" target="_blank">GitHub</a></div>
-        <div class="row">Licenza <a href="https://github.com/lorenzovitale1/webex_assistant/blob/main/LICENSE" target="_blank">GPL-3.0</a></div>
-        <div class="row">I tuoi dati <span style="color: var(--text-soft);">solo su questo dispositivo</span></div>
+        <div class="row">__MSG_createdBy__ <a href="https://github.com/lorenzovitale1" target="_blank">Lorenzo Vitale</a></div>
+        <div class="row">__MSG_sourceCode__ <a href="https://github.com/lorenzovitale1/webex_assistant" target="_blank">GitHub</a></div>
+        <div class="row">__MSG_license__ <a href="https://github.com/lorenzovitale1/webex_assistant/blob/main/LICENSE" target="_blank">GPL-3.0</a></div>
+        <div class="row">__MSG_yourData__ <span style="color: var(--text-soft);">__MSG_onlyOnDevice__</span></div>
     </dialog>
 
     <script src="silence.js"></script>

@@ -12,6 +12,22 @@
  * attribution: "Based on Polimi Webex Assistant by Lorenzo Vitale".
  */
 
+const msg = chrome.i18n.getMessage;
+
+// Chrome fills in __MSG_name__ only in the manifest and CSS: do the same for popup.html
+function translatePage() {
+    const translate = (text) => text.replace(/__MSG_(\w+)__/g, (_, name) => msg(name));
+    document.documentElement.lang = msg('@@ui_locale').replace('_', '-');
+    for (const element of document.body.querySelectorAll('*')) {
+        for (const node of [...element.attributes, ...element.childNodes]) {
+            if (node.nodeType !== Node.ELEMENT_NODE && node.nodeValue.includes('__MSG_')) {
+                node.nodeValue = translate(node.nodeValue);
+            }
+        }
+    }
+}
+translatePage();
+
 document.addEventListener('DOMContentLoaded', () => {
     // UI Elements
     const studentEmailInput = document.getElementById('student-email');
@@ -120,10 +136,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // One-line status under each tile's name
         const setNote = (id, text) => { document.getElementById(id).textContent = text; };
-        setNote('silence-note', !state.silenceSkip ? 'Spento' : state.autoSilence !== false ? 'Automatico' : 'Valori manuali');
-        setNote('time-note', state.showRemainingTime !== false ? 'Visibile' : 'Nascosto');
-        setNote('dark-note', state.darkMode ? 'Attiva' : 'Spenta');
-        setNote('login-note', state.studentEmail ? 'Attivo' : 'Aggiungi email');
+        setNote('silence-note', !state.silenceSkip ? msg('skipOff') : msg(state.autoSilence !== false ? 'automatic' : 'manualValues'));
+        setNote('time-note', msg(state.showRemainingTime !== false ? 'timeShown' : 'timeHidden'));
+        setNote('dark-note', msg(state.darkMode ? 'darkOn' : 'darkOff'));
+        setNote('login-note', msg(state.studentEmail ? 'loginOn' : 'addEmail'));
         document.getElementById('login-tile').classList.toggle('on', Boolean(state.studentEmail));
 
         updateRemainingTimeLabel();
@@ -269,7 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Info
-    document.getElementById('version').textContent = 'Versione ' + chrome.runtime.getManifest().version;
+    document.getElementById('version').textContent = msg('version') + ' ' + chrome.runtime.getManifest().version;
     document.getElementById('info-btn').addEventListener('click', () => info.showModal());
     document.getElementById('info-close').addEventListener('click', () => info.close());
     info.addEventListener('click', (e) => { if (e.target === info) info.close(); }); // click outside

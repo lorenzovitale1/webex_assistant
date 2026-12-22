@@ -2,7 +2,8 @@
   "manifest_version": 3,
   "name": "Polimi Webex Assistant",
   "version": "1.3.0",
-  "description": "Controlla la velocità di riproduzione dei video Webex e salta i silenzi automaticamente.",
+  "description": "__MSG_description__",
+  "default_locale": "en",
   "permissions": [
     "storage"
   ],

@@ -121,17 +121,17 @@ function buildTimePill() {
     add(normal, 'img', { src: chrome.runtime.getURL('icons/icon48.png'), alt: '' });
     const label = add(normal, 'span');
     const left = add(label, 'b');
-    label.append(' alla fine');
+    label.append(' ' + chrome.i18n.getMessage('untilEnd'));
 
     const skipping = add(root, 'span', { className: 'state skipping' });
     add(skipping, 'span', { textContent: '\u00bb', ariaHidden: 'true' });
-    add(skipping, 'b', { textContent: 'Salto la pausa' });
+    add(skipping, 'b', { textContent: chrome.i18n.getMessage('skippingPause') });
 
     // A popover sits above everything: players clip what overflows their bar
     const details = add(root, 'div', { id: 'polimi-time-details', popover: 'manual' });
-    const endRow = add(details, 'div', { textContent: 'Finisci alle' });
+    const endRow = add(details, 'div', { textContent: chrome.i18n.getMessage('endsAt') });
     const end = add(endRow, 'b');
-    const savedRow = add(details, 'div', { textContent: 'Risparmi con i silenzi' });
+    const savedRow = add(details, 'div', { textContent: chrome.i18n.getMessage('savedTime') });
     const saved = add(savedRow, 'b');
 
     const open = () => {
@@ -187,7 +187,7 @@ function showTimePill(secondsLeft, secondsSaved, isSkipping) {
     timePill.root.classList.toggle('skip', isSkipping);
     timePill.left.textContent = formatTimeContent(secondsLeft);
     timePill.end.textContent = new Date(Date.now() + secondsLeft * 1000)
-        .toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+        .toLocaleTimeString(chrome.i18n.getUILanguage(), { hour: '2-digit', minute: '2-digit' });
     timePill.saved.textContent = formatTimeContent(secondsSaved);
     timePill.savedRow.hidden = secondsSaved < 1;
 }
