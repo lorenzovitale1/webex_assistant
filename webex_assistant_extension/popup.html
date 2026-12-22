@@ -15,486 +15,634 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Polimi Webex Assistant</title>
     <style>
+        /* Colors come from the logo: cyan, blue, navy, green */
         :root {
-            --primary: #1a73e8;
-            --primary-hover: #1e45b2;
-            --accent: #3ad779;
+            --cyan: #4de0fa;
+            --blue: #2e62f0;
+            --navy: #1b47a8;
+            --green: #34c96a;
+            --accent: #1f9d50;
 
-            --bg-main: #f9f9fb;
-            --bg-element: #fff;
-            --bg-link: #f1f1f1;
-            --bg-toggle: #ccc;
-
-            --text-primary: #333;
-            --text-secondary: #666;
-            --text-dark: #222;
-            --text-light: #555;
-            --text-button: white;
-
-            --border-light: #eee;
-            --border-medium: #ccc;
-            --border-dark: #d1d1d1;
-
-            --shadow: rgba(0, 0, 0, 0.1);
-            --toggle-knob: white;
+            --base: #f7f9fc;
+            --glow: 1;
+            --glass: rgba(255, 255, 255, .62);
+            --glass-edge: rgba(255, 255, 255, .95);
+            --shadow: 0 0 0 .5px rgba(20, 45, 100, .07), 0 5px 18px rgba(20, 45, 100, .08);
+            --text: #0f1b33;
+            --text-soft: #56637d;
+            --link: #1f55d8;
+            --hairline: rgba(15, 27, 51, .09);
+            --track: rgba(40, 70, 130, .15);
+            --off: rgba(90, 110, 145, .28);
         }
 
-        /* === DARK MODE POPUP === */
         body.dark {
-            --primary: #5a9cf8;
-            --primary-hover: #7ab4ff;
-            --accent: #3ad779;
+            --accent: #4fdc84;
 
-            --bg-main: #1a1a1e;
-            --bg-element: #26262c;
-            --bg-link: #2e2e36;
-            --bg-toggle: #555;
-
-            --text-primary: #e0e0e0;
-            --text-secondary: #aaa;
-            --text-dark: #f0f0f0;
-            --text-light: #bbb;
-            --text-button: white;
-
-            --border-light: #3a3a44;
-            --border-medium: #555;
-            --border-dark: #444;
-
-            --shadow: rgba(0, 0, 0, 0.4);
-            --toggle-knob: white;
+            --base: #0f141f;
+            --glow: .75;
+            --glass: rgba(170, 195, 255, .09);
+            --glass-edge: rgba(255, 255, 255, .13);
+            --shadow: 0 6px 20px rgba(0, 0, 0, .25);
+            --text: #f1f5ff;
+            --text-soft: #a9b5cd;
+            --link: #8db4ff;
+            --hairline: rgba(255, 255, 255, .09);
+            --track: rgba(255, 255, 255, .17);
+            --off: rgba(255, 255, 255, .2);
         }
 
-        body.dark #student-email {
-            background-color: #1e1e24;
-            color: #e0e0e0;
-            border-color: var(--border-medium);
-        }
-
-        body.dark #student-email::placeholder {
-            color: #777;
+        * {
+            box-sizing: border-box;
+            margin: 0;
         }
 
         body {
+            position: relative;
+            isolation: isolate;
+            overflow-x: hidden;
             width: 340px;
-            padding: 15px;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            text-align: center;
-            background-color: var(--bg-main);
-            color: var(--text-primary);
-            margin: 0;
-            box-sizing: border-box;
+            padding: 14px;
+            font: 14px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+            color: var(--text);
+            background: var(--base);
         }
 
-        h3 {
-            margin-top: 0;
-            margin-bottom: 15px;
-            font-size: 18px;
-            color: var(--primary);
-        }
-
-        .section {
-            background: var(--bg-element);
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
-            box-shadow: 0 1px 3px var(--shadow);
-        }
-
-        .section-title {
-            font-size: 15px;
-            font-weight: 600;
-            margin-bottom: 10px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-light);
-            padding-bottom: 5px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .section-title--no-border {
-            border-bottom: none;
-            margin-bottom: 0;
-            padding-bottom: 0;
-        }
-
-        .slider-container {
-            margin: 10px 0;
-        }
-
-        input[type="range"] {
-            width: 100%;
-            cursor: pointer;
-            accent-color: var(--primary);
-        }
-
-        .speed-display {
-            font-size: 32px;
-            font-weight: bold;
-            color: var(--text-dark);
-            margin-bottom: 5px;
-        }
-
-        .controls {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 5px;
-            font-size: 12px;
-            color: var(--text-secondary);
+        /* Soft light in the logo colors, for the glass to pick up */
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            opacity: var(--glow);
+            background:
+                radial-gradient(230px 190px at 4% 0%, rgba(77, 224, 250, .36), transparent),
+                radial-gradient(250px 210px at 100% 10%, rgba(46, 98, 240, .22), transparent),
+                radial-gradient(260px 170px at 12% 104%, rgba(62, 219, 116, .17), transparent);
         }
 
         button {
-            background-color: var(--primary);
-            color: var(--text-button);
-            border: none;
-            padding: 10px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: background-color 0.2s;
-            width: 100%;
-        }
-
-        button:hover {
-            background-color: var(--primary-hover);
-        }
-
-        /* Toggle Switch */
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 34px;
-            height: 20px;
-        }
-
-        .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .slider-toggle {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: var(--bg-toggle);
-            transition: .4s;
-            border-radius: 20px;
-        }
-
-        .slider-toggle:before {
-            position: absolute;
-            content: "";
-            height: 14px;
-            width: 14px;
-            left: 3px;
-            bottom: 3px;
-            background-color: var(--text-button);
-            transition: .4s;
-            border-radius: 50%;
-        }
-
-        input:checked+.slider-toggle {
-            background-color: var(--primary);
-        }
-
-        input:checked+.slider-toggle:before {
-            transform: translateX(14px);
-        }
-
-        .param-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 14px;
-            margin-top: 8px;
-        }
-
-        .param-row span.val {
-            font-weight: bold;
-            color: var(--primary);
-        }
-
-        .email-container {
-            position: relative;
-            margin-top: 5px;
-        }
-
-        .email-save-btn {
-            position: absolute;
-            right: 4px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 28px;
-            height: 28px;
-            background: transparent;
-            color: var(--text-secondary);
-            border: none;
-            outline: none;
+            font: inherit;
+            color: inherit;
+            background: none;
+            border: 0;
             padding: 0;
             cursor: pointer;
-            transition: color 0.2s, opacity 0.3s ease;
-            opacity: 1;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            border-radius: 4px;
         }
 
-        .email-save-btn:hover {
-            color: var(--primary);
-            background-color: transparent;
+        :focus-visible,
+        input:focus-visible+.knob {
+            outline: 2.5px solid var(--blue);
+            outline-offset: 2px;
         }
 
-        .email-save-btn:active {
-            transform: translateY(-50%) scale(0.95);
-        }
-
-        .slider-toggle:hover {
-            background-color: #b3b3b3;
-        }
-
-        body.dark .slider-toggle:hover {
-            background-color: #666;
-        }
-
-        input:checked+.slider-toggle:hover {
-            background-color: var(--primary-hover);
-        }
-
-        .footer-info {
-            margin-top: 15px;
-            font-size: 11px;
-            color: var(--text-secondary);
-            text-align: center;
-        }
-
-        .footer-info a {
-            color: var(--text-secondary);
+        a {
+            color: var(--link);
             text-decoration: none;
         }
 
-        .footer-info a:hover {
+        a:hover {
             text-decoration: underline;
         }
 
-        .info-icon {
-            margin-left: 5px;
-            color: var(--text-secondary);
-            cursor: help;
-            vertical-align: text-bottom;
-            transition: color 0.2s;
+        .soft {
+            display: block;
+            font-size: 12px;
+            color: var(--text-soft);
         }
 
-        .info-icon:hover {
-            color: var(--primary);
+        .glass {
+            background: var(--glass);
+            border: 1px solid var(--glass-edge);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
         }
 
-        .expand-icon {
+        header {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 2px 9px;
+            font-size: 15px;
+            font-weight: 650;
+            letter-spacing: -.01em;
+        }
+
+        /* Speed card */
+        .speed {
+            padding: 12px 14px 9px;
+            margin-bottom: 10px;
+        }
+
+        .speed-top,
+        .speed-bottom,
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .speed-top {
+            align-items: flex-end;
+            margin-bottom: 8px;
+        }
+
+        .number {
+            font-weight: 650;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -.03em;
+        }
+
+        #speed-label {
+            font-size: 42px;
+            line-height: 1.05;
+        }
+
+        #remaining-time-label {
+            font-size: 21px;
+            letter-spacing: -.02em;
+        }
+
+        .pill {
+            padding: 4px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--link);
+            background: var(--glass);
+            border: 1px solid var(--hairline);
+            border-radius: 20px;
+        }
+
+        /* Sliders: --fill is set by popup.js */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            display: block;
+            width: 100%;
+            height: 22px;
+            background: none;
+            border-radius: 11px;
             cursor: pointer;
-            transition: transform 0.3s;
-            color: var(--text-secondary);
-            padding: 2px;
         }
 
-        .expand-icon.open {
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--cyan), var(--blue)) 0 / var(--fill, 0%) 100% no-repeat, var(--track);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 21px;
+            height: 21px;
+            margin-top: -7.5px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 5px rgba(10, 30, 90, .32), 0 0 0 .5px rgba(10, 30, 90, .12);
+        }
+
+        /* Feature tiles: the whole tile is the control */
+        .tiles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .tile {
+            position: relative;
+            min-height: 74px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: background-color .2s, color .2s;
+        }
+
+        .tile strong {
+            display: block;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .hit {
+            -webkit-appearance: none;
+            appearance: none;
+            position: absolute;
+            inset: -1px;
+            width: calc(100% + 2px);
+            height: calc(100% + 2px);
+            border-radius: 18px;
+            cursor: pointer;
+        }
+
+        .tile:has(.hit:hover) {
+            border-color: var(--blue);
+        }
+
+        .tile:has(.hit:checked),
+        .tile.on {
+            color: #fff;
+            background: linear-gradient(135deg, var(--blue), var(--navy));
+            border-color: rgba(255, 255, 255, .3);
+        }
+
+        .tile:has(.hit:checked) .soft,
+        .tile:has(.hit:checked) .chevron,
+        .tile.on .soft,
+        .tile.on .chevron {
+            color: rgba(255, 255, 255, .88);
+        }
+
+        .chevron {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: var(--text-soft);
+        }
+
+        span.chevron {
+            pointer-events: none;
+        }
+
+        .chevron svg {
+            transition: transform .2s;
+        }
+
+        [aria-expanded="true"].chevron svg,
+        [aria-expanded="true"]~.chevron svg {
             transform: rotate(180deg);
         }
 
-        .dark-mode-options {
-            display: none;
-            padding-top: 15px;
-            border-top: 1px solid var(--border-light);
+        .panel {
+            padding: 6px 14px 8px;
             margin-top: 10px;
         }
 
-        .dark-mode-options.open {
-            display: block;
-            animation: fadeIn 0.3s;
+        .panel[hidden] {
+            display: none;
         }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-5px);
-            }
+        .row {
+            min-height: 38px;
+        }
 
-            to {
-                opacity: 1;
-                transform: translateY(0);
+        .row+.row {
+            border-top: 1px solid var(--hairline);
+        }
+
+        .value {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2px;
+            font-size: 13px;
+        }
+
+        .value span:first-child {
+            cursor: help;
+        }
+
+        .value span:last-child {
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Switch */
+        .switch {
+            position: relative;
+            flex: none;
+            width: 42px;
+            height: 25px;
+        }
+
+        .switch input {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .knob {
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            background: var(--off);
+            transition: background-color .2s;
+        }
+
+        .knob::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+            transition: transform .2s;
+        }
+
+        input:checked+.knob {
+            background: var(--green);
+        }
+
+        input:checked+.knob::after {
+            transform: translateX(17px);
+        }
+
+        /* Email */
+        .email {
+            position: relative;
+            margin: 6px 0 4px;
+        }
+
+        #student-email {
+            width: 100%;
+            padding: 8px 36px 8px 10px;
+            font: inherit;
+            font-size: 13px;
+            color: var(--text);
+            background: var(--glass);
+            border: 1px solid var(--hairline);
+            border-radius: 10px;
+        }
+
+        #student-email::placeholder {
+            color: var(--text-soft);
+        }
+
+        #save-email-btn {
+            position: absolute;
+            top: 50%;
+            right: 5px;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: var(--link);
+            border-radius: 7px;
+            transition: opacity .3s;
+        }
+
+        footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 8px 0 -6px 4px;
+            font-size: 12px;
+        }
+
+        footer a {
+            color: var(--text-soft);
+        }
+
+        #info-btn {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: var(--text-soft);
+        }
+
+        #info-btn:hover {
+            color: var(--link);
+        }
+
+        /* Info */
+        dialog {
+            width: 284px;
+            margin: auto;
+            padding: 18px 16px 8px;
+            text-align: center;
+            color: var(--text);
+            background: var(--base);
+            border: 1px solid var(--glass-edge);
+            border-radius: 22px;
+            box-shadow: 0 16px 48px rgba(10, 25, 70, .3);
+        }
+
+        dialog::backdrop {
+            background: rgba(15, 27, 51, .28);
+            -webkit-backdrop-filter: blur(7px);
+            backdrop-filter: blur(7px);
+        }
+
+        dialog h2 {
+            margin-top: 4px;
+            font-size: 16px;
+            font-weight: 650;
+        }
+
+        dialog .soft {
+            margin-bottom: 10px;
+        }
+
+        dialog .row {
+            font-size: 13px;
+            border-top: 1px solid var(--hairline);
+        }
+
+        #info-close {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: var(--text-soft);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
             }
         }
     </style>
 </head>
 
 <body>
-    <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 15px;">
-        <img src="icons/icon48.png" alt="Polimi Webex Assistant Logo"
-            style="width: 24px; height: 24px; margin-right: 8px; border-radius: 4px;">
-        <h3 style="margin: 0;">Polimi Webex Assistant</h3>
-    </div>
+    <header>
+        <img src="icons/icon128.png" alt="" width="28" height="28">
+        Polimi Webex Assistant
+    </header>
 
-    <div class="section">
-        <div class="section-title" title="Effettua l'accesso automatico a Webex usando la tua mail istituzionale">Login
-            Automatico</div>
-        <div class="param-row">
-            <span>Email Webex</span>
-        </div>
-        <div class="email-container">
-            <input type="email" id="student-email" placeholder="nome@mail.polimi.it" autocomplete="off"
-                style="width: 100%; box-sizing: border-box; padding: 6px 32px 6px 8px; border: 1px solid var(--border-medium); border-radius: 4px; outline: none; background: transparent; color: var(--text-dark);">
-            <button id="save-email-btn" class="email-save-btn" title="Salva Email">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    <main>
+        <section class="speed glass">
+            <div class="speed-top">
+                <div title="La velocità di base del video">
+                    <span class="soft">Velocità</span>
+                    <span class="number" id="speed-label">1×</span>
+                </div>
+                <div style="text-align: right;" title="Tiene conto della velocità e dei silenzi saltati">
+                    <span class="soft">Tempo rimanente</span>
+                    <span class="number" id="remaining-time-label">--:--</span>
+                </div>
+            </div>
+            <input type="range" id="speed-slider" min="0.25" max="10" step="0.25" value="1" aria-label="Velocità">
+            <div class="speed-bottom">
+                <span class="soft">Da 0.25× a 10×</span>
+                <button class="pill" id="reset-btn">Torna a 1×</button>
+            </div>
+        </section>
+
+        <div class="tiles">
+            <div class="tile glass" title="Salta automaticamente i silenzi nel video">
+                <input type="checkbox" class="hit" id="silence-toggle" aria-label="Salta i silenzi">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
                     stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                    <polyline points="7 3 7 8 15 8"></polyline>
+                    <path d="M4 6v12l7-6zM12 6v12l7-6zM21 6v12"></path>
                 </svg>
-            </button>
-        </div>
-    </div>
+                <button class="chevron" aria-expanded="false" aria-controls="silence-options"
+                    aria-label="Valori dello skip">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                </button>
+                <div><strong>Salta i silenzi</strong><span class="soft" id="silence-note"></span></div>
+            </div>
 
-    <div class="section">
-        <div class="section-title" title="Controlla la velocità di base del video">Velocità di Riproduzione</div>
-        <div class="speed-display" id="speed-label">1.00x</div>
-        <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
-            Tempo rimanente: <strong id="remaining-time-label" style="color: var(--accent);">--:--:--</strong>
-        </div>
+            <div class="tile glass" title="Mostra il tempo rimanente nella barra del video">
+                <input type="checkbox" class="hit" id="remaining-time-toggle" aria-label="Tempo nel player">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="8.5"></circle>
+                    <path d="M12 7.5V12l3 2"></path>
+                </svg>
+                <div><strong>Tempo nel player</strong><span class="soft" id="time-note"></span></div>
+            </div>
 
-        <div
-            style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 15px; font-size: 14px;">
-            <span>Mostra nel Player</span>
-            <label class="switch" style="transform: translateY(2px);">
-                <input type="checkbox" id="remaining-time-toggle">
-                <span class="slider-toggle"></span>
-            </label>
-        </div>
+            <div class="tile glass" title="Inverte i colori delle pagine. Apri la freccia per scegliere i siti">
+                <input type="checkbox" class="hit" id="dark-mode-toggle" aria-label="Modalità scura">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"></path>
+                </svg>
+                <button class="chevron" aria-expanded="false" aria-controls="dark-mode-options"
+                    aria-label="Siti in modalità scura">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                </button>
+                <div><strong>Modalità scura</strong><span class="soft" id="dark-note"></span></div>
+            </div>
 
-        <div class="slider-container">
-            <input type="range" id="speed-slider" min="0.25" max="10" step="0.25" value="1">
-            <div class="controls">
-                <span>0.25x</span>
-                <span>10x</span>
+            <div class="tile glass" id="login-tile" title="Accede a Webex con la tua email istituzionale">
+                <button class="hit" aria-expanded="false" aria-controls="login-options"
+                    aria-label="Login automatico"></button>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8.5" r="3.8"></circle>
+                    <path d="M4.5 20c1-4 4-5.6 7.5-5.6s6.5 1.6 7.5 5.6"></path>
+                </svg>
+                <span class="chevron">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                </span>
+                <div><strong>Login automatico</strong><span class="soft" id="login-note"></span></div>
             </div>
         </div>
-        <button id="reset-btn">Reset a 1.00x</button>
-    </div>
 
-    <div class="section">
-        <div class="section-title" title="Salta automaticamente i silenzi nel video">
-            Skip dei Silenzi
-            <label class="switch">
-                <input type="checkbox" id="silence-toggle">
-                <span class="slider-toggle"></span>
-            </label>
-        </div>
-
-        <div class="param-row">
-            <span style="display: flex; align-items: center;"
-                title="Sotto questa percentuale di volume, il video viene considerato in 'silenzio'">
-                Soglia Volume
-                <svg class="info-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                </svg>
-            </span>
-            <span class="val" id="threshold-label">2.0%</span>
-        </div>
-        <div class="slider-container">
-            <input type="range" id="threshold-slider" min="0" max="20" step="0.1" value="2.0">
-        </div>
-
-        <div class="param-row">
-            <span style="display: flex; align-items: center;"
-                title="Quanti secondi di silenzio ininterrotto devono passare prima che il video acceleri">
-                Ritardo Skip
-                <svg class="info-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                </svg>
-            </span>
-            <span class="val" id="duration-label">1.0s</span>
-        </div>
-        <div class="slider-container">
-            <input type="range" id="duration-slider" min="0" max="3" step="0.1" value="1.0">
-        </div>
-
-        <div class="param-row">
-            <span style="display: flex; align-items: center;"
-                title="La velocità a cui andrà il video quando entra in modalità 'skip silenzi'">
-                Velocità di Skip
-                <svg class="info-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                </svg>
-            </span>
-            <span class="val" id="skip-speed-label">8.00x</span>
-        </div>
-        <div class="slider-container">
-            <input type="range" id="skip-speed-slider" min="2" max="16" step="0.5" value="8">
-        </div>
-    </div>
-
-    <div class="section">
-        <div class="section-title section-title--no-border"
-            title="Inverte i colori, apri la tendina per decidere quali siti comprendere">
-            Modalità Scura
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <svg id="dark-mode-expand" class="expand-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-                <label class="switch">
-                    <input type="checkbox" id="dark-mode-toggle">
-                    <span class="slider-toggle"></span>
-                </label>
+        <section class="panel glass" id="silence-options" hidden>
+            <div class="row">
+                <div title="Riconosce da solo il rumore di fondo e la voce del docente">
+                    Automatico
+                    <span class="soft">Se sposti un valore passi al manuale</span>
+                </div>
+                <span class="switch">
+                    <input type="checkbox" id="auto-silence-toggle" aria-label="Automatico">
+                    <span class="knob"></span>
+                </span>
             </div>
-        </div>
-        <div id="dark-mode-options" class="dark-mode-options">
-            <div class="param-row">
-                <span>Webex</span>
-                <label class="switch">
-                    <input type="checkbox" id="dark-webex-toggle">
-                    <span class="slider-toggle"></span>
-                </label>
+            <div class="value">
+                <span title="Sotto questa percentuale di volume, il video viene considerato in 'silenzio'">Soglia volume</span>
+                <span id="threshold-label"></span>
             </div>
-            <div class="param-row">
-                <span>RecMan Polimi</span>
-                <label class="switch">
-                    <input type="checkbox" id="dark-recman-toggle">
-                    <span class="slider-toggle"></span>
-                </label>
+            <input type="range" id="threshold-slider" min="0" max="60" step="0.1" value="2" aria-label="Soglia volume">
+            <div class="value">
+                <span title="Quanti secondi di silenzio ininterrotto devono passare prima che il video acceleri">Ritardo skip</span>
+                <span id="duration-label"></span>
             </div>
-        </div>
-    </div>
+            <input type="range" id="duration-slider" min="0" max="3" step="0.1" value="1" aria-label="Ritardo skip">
+            <div class="value">
+                <span title="La velocità a cui andrà il video durante i silenzi">Velocità di skip</span>
+                <span id="skip-speed-label"></span>
+            </div>
+            <input type="range" id="skip-speed-slider" min="2" max="16" step="0.5" value="8" aria-label="Velocità di skip">
+        </section>
 
-    <a href="https://github.com/lorenzovitale1/webex_assistant/issues" target="_blank"
-        style="display: block; width: 100%; box-sizing: border-box; text-decoration: none; background-color: var(--bg-link); color: var(--text-light); padding: 10px; border-radius: 4px; font-size: 13px; font-weight: 500; border: 1px solid var(--border-dark); transition: background-color 0.2s;">
-        🐛 Segnala un Problema/Bug
-    </a>
+        <section class="panel glass" id="dark-mode-options" hidden>
+            <div class="row">
+                Webex
+                <span class="switch">
+                    <input type="checkbox" id="dark-webex-toggle" aria-label="Modalità scura su Webex">
+                    <span class="knob"></span>
+                </span>
+            </div>
+            <div class="row">
+                RecMan Polimi
+                <span class="switch">
+                    <input type="checkbox" id="dark-recman-toggle" aria-label="Modalità scura su RecMan Polimi">
+                    <span class="knob"></span>
+                </span>
+            </div>
+        </section>
 
-    <div class="footer-info">
-        Polimi Webex Assistant &bull; <a href="https://github.com/lorenzovitale1" target="_blank">Lorenzo Vitale</a>
-    </div>
+        <section class="panel glass" id="login-options" hidden>
+            <div class="email">
+                <input type="email" id="student-email" placeholder="nome@mail.polimi.it" autocomplete="off"
+                    aria-label="Email Webex">
+                <button id="save-email-btn" title="Salva email" aria-label="Salva email"></button>
+            </div>
+        </section>
+    </main>
 
+    <footer>
+        <a href="https://github.com/lorenzovitale1/webex_assistant/issues" target="_blank">Segnala un problema</a>
+        <button id="info-btn" title="Informazioni" aria-label="Informazioni">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <circle cx="12" cy="12" r="9.5"></circle>
+                <path d="M12 11v5.5M12 7.5v.01"></path>
+            </svg>
+        </button>
+    </footer>
+
+    <dialog id="info" aria-labelledby="info-title">
+        <button id="info-close" aria-label="Chiudi">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                stroke-linecap="round">
+                <path d="M5 5l14 14M19 5 5 19"></path>
+            </svg>
+        </button>
+        <img src="icons/icon128.png" alt="" width="56" height="56">
+        <h2 id="info-title">Polimi Webex Assistant</h2>
+        <span class="soft" id="version"></span>
+        <div class="row">Creato da <a href="https://github.com/lorenzovitale1" target="_blank">Lorenzo Vitale</a></div>
+        <div class="row">Codice sorgente <a href="https://github.com/lorenzovitale1/webex_assistant" target="_blank">GitHub</a></div>
+        <div class="row">Licenza <a href="https://github.com/lorenzovitale1/webex_assistant/blob/main/LICENSE" target="_blank">GPL-3.0</a></div>
+        <div class="row">I tuoi dati <span style="color: var(--text-soft);">solo su questo dispositivo</span></div>
+    </dialog>
+
+    <script src="silence.js"></script>
     <script src="popup.js"></script>
-    <!-- Inline script: apply dark theme to body BEFORE rendering to prevent flash -->
-    <script>
-        chrome.storage.local.get(['config'], function (result) {
-            if (result.config && result.config.darkMode) {
-                document.body.classList.add('dark');
-            }
-        });
-    </script>
 </body>
 
 </html>

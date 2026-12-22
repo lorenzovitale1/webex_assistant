@@ -16,6 +16,7 @@ let config = {
     studentEmail: "",
     speed: 1.0,
     silenceSkip: false,
+    autoSilence: true,
     showRemainingTime: true,
     darkMode: false,
     threshold: 2.0,
@@ -147,10 +148,13 @@ function applyDarkMode(enabled) {
 let audioCtx = null;
 let analyser = null;
 let source = null;
-let isSkipping = false;
-let monitorLoopId = null;
-let silenceStart = null;
+let gainNode = null;
+let audioTicker = null;
 let isAudioConnected = false;
+let skipper = new SilenceSkipper();
+let isRewinding = false; // our own seek, back to just before the voice
+let lastVolume = null;
+let lastRatio = 0; // share of silence in the last video, first guess for the next one
 window._polimiVideoSpeedExpected = null;
 
 if (window.location.hostname.includes("idbroker") || document.title.includes("Accedi - Webex")) {
@@ -169,10 +173,14 @@ chrome.storage.local.get(['config'], (result) => {
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.command === "getVideoState") {
         if (currentVideo) {
-            sendResponse({ duration: currentVideo.duration, currentTime: currentVideo.currentTime });
-        } else {
-            sendResponse({});
+            sendResponse({
+                duration: currentVideo.duration,
+                currentTime: currentVideo.currentTime,
+                autoThreshold: skipper.auto.value,
+                silenceRatio: silenceRatio()
+            });
         }
+        // No answer from frames without a video: the first answer is the one the popup gets
     }
 });
 
@@ -218,10 +226,11 @@ function handleVideoPlayer() {
         }
     });
 
-    chrome.storage.local.get(['config'], (result) => {
+    chrome.storage.local.get(['config', 'silenceRatio'], (result) => {
         if (result.config) {
             config = { ...config, ...result.config };
         }
+        lastRatio = result.silenceRatio || 0;
         applyDarkMode(config.darkMode || false);
 
         setInterval(() => {
@@ -245,9 +254,12 @@ function handleVideoPlayer() {
                     audioCtx = null;
                     analyser = null;
                     source = null;
+                    gainNode = null;
+                    audioTicker = null;
                     isAudioConnected = false;
                 }
                 stopAudioMonitoring();
+                skipper = new SilenceSkipper(lastRatio);
                 applyConfig(video);
             }
         }, 1000);
@@ -263,12 +275,7 @@ function applyConfig(video) {
         stopAudioMonitoring();
     }
 
-    // If silence skip is not active
-    if (!config.silenceSkip || !isSkipping) {
-        setActualSpeed(video, config.speed);
-    } else if (config.silenceSkip && isSkipping) {
-        setActualSpeed(video, config.skipSpeed);
-    }
+    setActualSpeed(video, targetSpeed());
 
     // Ratechange interceptor in case players (Webex/Sharepoint) force different speeds
     if (!video.dataset.hasRateListener) {
@@ -276,72 +283,37 @@ function applyConfig(video) {
             // Avoid conflicts if the player (e.g. Shaka) is buffering or stopped
             if (video.playbackRate === 0 || video.readyState < 3) return;
 
-            const targetSpeed = isSkipping ? config.skipSpeed : config.speed;
-
             // If the user just clicked a native speed, allow the change
             if (window._polimiVideoSpeedExpected && Math.abs(video.playbackRate - window._polimiVideoSpeedExpected) < 0.05) {
                 return;
             }
 
-            if (Math.abs(video.playbackRate - targetSpeed) > 0.05) {
-                video.playbackRate = targetSpeed;
+            if (Math.abs(video.playbackRate - targetSpeed()) > 0.05) {
+                video.playbackRate = targetSpeed();
             }
         });
         video.dataset.hasRateListener = 'true';
     }
 
-    // Timeupdate interceptor to show remaining time on screen
+    // Keep the remaining time in the player up to date
     if (!video.dataset.hasTimeListener) {
-        let remTimeSpan = document.getElementById('polimi-rem-time');
-        video.addEventListener('timeupdate', function () {
-            if (config.showRemainingTime === false) {
-                if (remTimeSpan) remTimeSpan.style.display = 'none';
-                return;
-            }
-
-            const timeLeft = this.duration - this.currentTime;
-            if (isNaN(timeLeft) || timeLeft <= 0) return;
-
-            const projectedLeft = timeLeft / this.playbackRate;
-            const text = " [- " + formatTimeContent(projectedLeft) + "]";
-
-            if (!remTimeSpan) {
-                remTimeSpan = document.createElement('span');
-                remTimeSpan.id = 'polimi-rem-time';
-                remTimeSpan.style.color = '#3ad779';
-                remTimeSpan.style.marginLeft = '8px';
-                remTimeSpan.style.fontSize = '0.9em';
-                remTimeSpan.style.fontWeight = 'bold';
-
-                // Search for a compatible Sharepoint div (has aria-hidden and text content like "1:44:13 / 2:20:42")
-                const findSharepointContainer = () => {
-                    const divs = document.querySelectorAll('div[aria-hidden="true"]');
-                    for (const d of divs) {
-                        if (d.textContent && d.textContent.includes(' / ') && /\d:\d\d/.test(d.textContent)) {
-                            return d.parentElement;
-                        }
-                    }
-                    return null;
-                };
-
-                // Injection heuristics: Webex (.vjs*, wxp-time-display) or generic Sharepoint/FluentUI
-                let container = document.querySelector('wxp-time-display')
-                    || document.querySelector('.vjs-time-control')
-                    || document.querySelector('.vjs-duration-display')
-                    || findSharepointContainer();
-
-                if (container) {
-                    container.appendChild(remTimeSpan);
-                }
-            }
-
-            if (remTimeSpan && remTimeSpan.parentElement) {
-                remTimeSpan.style.display = 'inline';
-                remTimeSpan.textContent = text;
-            }
-        });
+        video.addEventListener('timeupdate', () => updateTimePill(video));
         video.dataset.hasTimeListener = 'true';
     }
+    updateTimePill(video);
+}
+
+function updateTimePill(video) {
+    if (video !== currentVideo) return;
+    const timeLeft = video.duration - video.currentTime;
+    if (config.showRemainingTime === false || !isFinite(timeLeft)) {
+        hideTimePill();
+        return;
+    }
+    if (timeLeft <= 0) return;
+
+    const projectedLeft = watchTime(timeLeft, config.speed, currentSettings().skipSpeed, silenceRatio());
+    showTimePill(projectedLeft, timeLeft / config.speed - projectedLeft, skipper.isSkipping);
 }
 
 function formatTimeContent(totalSeconds) {
@@ -351,6 +323,18 @@ function formatTimeContent(totalSeconds) {
     const s = Math.floor(totalSeconds % 60);
     if (h > 0) return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+}
+
+function currentSettings() {
+    return silenceSettings(config, skipper.auto.value);
+}
+
+function targetSpeed() {
+    return skipper.isSkipping ? currentSettings().skipSpeed : config.speed;
+}
+
+function silenceRatio() {
+    return config.silenceSkip && isAudioConnected ? skipper.ratio : 0;
 }
 
 function setActualSpeed(video, speed) {
@@ -411,64 +395,101 @@ function connectNodes(video) {
         analyser.smoothingTimeConstant = 0.1; // Makes the graph reactive
 
         source = audioCtx.createMediaElementSource(video);
+        gainNode = audioCtx.createGain(); // Mutes the output while skipping
         source.connect(analyser);
-        analyser.connect(audioCtx.destination);
-        isAudioConnected = true;
+        analyser.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
 
-        if (!monitorLoopId) {
-            monitorAudio(video);
-        }
+        // Clocked by the audio itself: requestAnimationFrame and timers stop or slow
+        // down when the tab is in background, leaving the video stuck at skip speed.
+        // Deprecated, but AudioWorklet needs a separate module that page CSPs may block.
+        audioTicker = audioCtx.createScriptProcessor(512, 1, 1);
+        audioTicker.onaudioprocess = () => monitorAudio(video);
+        analyser.connect(audioTicker);
+        audioTicker.connect(audioCtx.destination);
+        isAudioConnected = true;
         console.log("Polimi Webex Assistant: Silence Skipper Started.");
     } catch (e) {
         console.error("Polimi Webex Assistant: Web Audio setup error", e);
     }
 }
 
-function stopAudioMonitoring() {
-    if (monitorLoopId) {
-        cancelAnimationFrame(monitorLoopId);
-        monitorLoopId = null;
-    }
-    isSkipping = false;
-    silenceStart = null;
+function setMuted(muted) {
+    // Short fade to avoid clicks
+    gainNode?.gain.setTargetAtTime(muted ? 0 : 1, audioCtx.currentTime, 0.01);
 }
 
-function monitorAudio(video) {
-    if (!config.silenceSkip || !analyser) return;
+function stopAudioMonitoring() {
+    skipper.reset();
+    isRewinding = false;
+    setMuted(false);
+}
 
+function currentLevel() {
     const dataArray = new Uint8Array(analyser.frequencyBinCount);
     analyser.getByteFrequencyData(dataArray);
 
     let sum = 0;
     for (let i = 0; i < dataArray.length; i++) {
-        sum += Math.abs(dataArray[i]);
+        sum += dataArray[i];
     }
     let average = sum / dataArray.length;
     // Slightly amplify the signal to make it more readable in Sharepoint videos that have low volume
-    let volumePercent = (average / 255) * 100 * 1.5;
+    return (average / 255) * 100 * 1.5;
+}
 
-    // Run the logic only if the video is playing and not buffering
-    if (!video.paused) {
-        if (volumePercent <= config.threshold) {
-            if (!isSkipping) {
-                if (!silenceStart) {
-                    silenceStart = Date.now();
-                } else if (Date.now() - silenceStart > (config.silenceDuration * 1000)) {
-                    isSkipping = true;
-                    setActualSpeed(video, config.skipSpeed);
-                }
-            }
-        } else {
-            silenceStart = null;
-            if (isSkipping) {
-                // Voice returned
-                isSkipping = false;
-                setActualSpeed(video, config.speed);
-            }
-        }
+function monitorAudio(video) {
+    if (!config.silenceSkip || !analyser || video.paused) return;
+
+    if (video.seeking) {
+        // The user moved elsewhere: what we knew about the current silence is void
+        if (!isRewinding) cancelSkip(video);
+        return;
+    }
+    if (isRewinding) {
+        isRewinding = false;
+        setMuted(false);
     }
 
-    monitorLoopId = requestAnimationFrame(() => monitorAudio(video));
+    // The analysed audio follows the player's volume, so levels change with it
+    const volume = video.muted ? 0 : video.volume;
+    if (volume !== lastVolume) {
+        lastVolume = volume;
+        skipper.auto = new AutoThreshold();
+    }
+    if (volume === 0) {
+        cancelSkip(video);
+        return;
+    }
+
+    const watchedBefore = skipper.watched;
+    const action = skipper.step(video.currentTime, currentLevel(), currentSettings(), config.speed);
+
+    if (action?.type === 'skip') {
+        setMuted(true);
+        setActualSpeed(video, targetSpeed());
+        updateTimePill(video);
+    } else if (action?.type === 'resume') {
+        isRewinding = true;
+        setActualSpeed(video, config.speed);
+        video.currentTime = action.at;
+        updateTimePill(video);
+    }
+
+    // Remember the ratio every 30 seconds of video
+    if (Math.floor(skipper.watched / 30) > Math.floor(watchedBefore / 30)) {
+        lastRatio = skipper.ratio;
+        chrome.storage.local.set({ silenceRatio: lastRatio });
+    }
+}
+
+function cancelSkip(video) {
+    const wasSkipping = skipper.isSkipping;
+    skipper.reset();
+    if (wasSkipping) {
+        setMuted(false);
+        setActualSpeed(video, config.speed);
+    }
 }
 
 // Intercept user clicks on native player speed options

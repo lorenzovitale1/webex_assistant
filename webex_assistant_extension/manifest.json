@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Polimi Webex Assistant",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "description": "Controlla la velocità di riproduzione dei video Webex e salta i silenzi automaticamente.",
   "permissions": [
     "storage"
@@ -33,7 +33,21 @@
       ],
       "all_frames": true,
       "js": [
+        "silence.js",
+        "time-pill.js",
         "content.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/icon48.png"
+      ],
+      "matches": [
+        "*://*.webex.com/*",
+        "*://*.sharepoint.com/*",
+        "*://*.ceda.polimi.it/*"
       ]
     }
   ]

@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const resetBtn = document.getElementById('reset-btn');
 
     const silenceToggle = document.getElementById('silence-toggle');
+    const autoSilenceToggle = document.getElementById('auto-silence-toggle');
     const thresholdSlider = document.getElementById('threshold-slider');
     const thresholdLabel = document.getElementById('threshold-label');
     const durationSlider = document.getElementById('duration-slider');
@@ -32,13 +33,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const remainingTimeToggle = document.getElementById('remaining-time-toggle');
 
     const darkModeToggle = document.getElementById('dark-mode-toggle');
-    const darkModeExpand = document.getElementById('dark-mode-expand');
-    const darkModeOptions = document.getElementById('dark-mode-options');
     const darkWebexToggle = document.getElementById('dark-webex-toggle');
     const darkRecmanToggle = document.getElementById('dark-recman-toggle');
+    const info = document.getElementById('info');
 
     let cachedDuration = 0;
     let cachedCurrentTime = 0;
+    let cachedAutoThreshold = null;
+    let cachedSilenceRatio = 0;
 
     let isSavingEmail = false;
     const originalSaveIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>`;
@@ -59,6 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
         studentEmail: "",
         speed: 1.0,
         silenceSkip: false,
+        autoSilence: true,
         showRemainingTime: true,
         darkMode: false,
         darkModeWebex: true,
@@ -84,6 +87,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    const setSlider = (slider, label, value, text) => {
+        slider.value = value;
+        slider.style.setProperty('--fill', (slider.value - slider.min) / (slider.max - slider.min) * 100 + '%');
+        label.textContent = text;
+    };
+
     const updateUI = (state) => {
         if (document.activeElement !== studentEmailInput) {
             studentEmailInput.value = state.studentEmail || "";
@@ -97,8 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
             saveEmailBtn.style.display = 'none';
         }
 
-        speedSlider.value = state.speed;
-        speedLabel.textContent = parseFloat(state.speed).toFixed(2) + 'x';
+        setSlider(speedSlider, speedLabel, state.speed, parseFloat(state.speed) + '×');
 
         silenceToggle.checked = state.silenceSkip || false;
         remainingTimeToggle.checked = state.showRemainingTime !== false;
@@ -107,17 +115,16 @@ document.addEventListener('DOMContentLoaded', () => {
         darkWebexToggle.checked = state.darkModeWebex !== false;
         darkRecmanToggle.checked = state.darkModeRecMan !== false;
 
-        const thresh = state.threshold !== undefined ? state.threshold : 2.0;
-        thresholdSlider.value = thresh;
-        thresholdLabel.textContent = parseFloat(thresh).toFixed(1) + '%';
+        autoSilenceToggle.checked = state.autoSilence !== false;
+        updateSilenceSliders();
 
-        const dur = state.silenceDuration !== undefined ? state.silenceDuration : 1.0;
-        durationSlider.value = dur;
-        durationLabel.textContent = parseFloat(dur).toFixed(1) + 's';
-
-        const skip = state.skipSpeed || 8;
-        skipSpeedSlider.value = skip;
-        skipSpeedLabel.textContent = parseFloat(skip).toFixed(2) + 'x';
+        // One-line status under each tile's name
+        const setNote = (id, text) => { document.getElementById(id).textContent = text; };
+        setNote('silence-note', !state.silenceSkip ? 'Spento' : state.autoSilence !== false ? 'Automatico' : 'Valori manuali');
+        setNote('time-note', state.showRemainingTime !== false ? 'Visibile' : 'Nascosto');
+        setNote('dark-note', state.darkMode ? 'Attiva' : 'Spenta');
+        setNote('login-note', state.studentEmail ? 'Attivo' : 'Aggiungi email');
+        document.getElementById('login-tile').classList.toggle('on', Boolean(state.studentEmail));
 
         updateRemainingTimeLabel();
         applyPopupDarkMode(state.darkMode || false);
@@ -131,13 +138,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // Shows the values in use, so in automatic mode the sliders follow the detected ones
+    const updateSilenceSliders = () => {
+        const { threshold, silenceDuration, skipSpeed } = silenceSettings(config, cachedAutoThreshold);
+        setSlider(thresholdSlider, thresholdLabel, threshold, parseFloat(threshold).toFixed(1) + '%');
+        setSlider(durationSlider, durationLabel, silenceDuration, parseFloat(silenceDuration).toFixed(1) + ' s');
+        setSlider(skipSpeedSlider, skipSpeedLabel, skipSpeed, parseFloat(skipSpeed) + '×');
+    };
+
     const updateRemainingTimeLabel = () => {
         if (cachedDuration > 0) {
             const timeLeft = cachedDuration - cachedCurrentTime;
-            const projectedTimeLeft = timeLeft / parseFloat(speedSlider.value);
-            remainingTimeLabel.textContent = "-" + formatTime(projectedTimeLeft);
+            const projectedTimeLeft = watchTime(timeLeft, parseFloat(speedSlider.value), parseFloat(skipSpeedSlider.value), cachedSilenceRatio);
+            remainingTimeLabel.textContent = formatTime(projectedTimeLeft);
         } else {
-            remainingTimeLabel.textContent = "--:--:--";
+            remainingTimeLabel.textContent = "--:--";
         }
     };
 
@@ -147,6 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
         config = { ...config, ...newState };
         // Always read toggle states for safety (they are booleans)
         config.silenceSkip = silenceToggle.checked;
+        config.autoSilence = autoSilenceToggle.checked;
         config.showRemainingTime = remainingTimeToggle.checked;
         config.darkMode = darkModeToggle.checked;
         config.darkModeWebex = darkWebexToggle.checked;
@@ -217,9 +233,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Slider Listeners (Update in real time)
     speedSlider.addEventListener('input', (e) => saveState({ speed: parseFloat(e.target.value) }));
-    thresholdSlider.addEventListener('input', (e) => saveState({ threshold: parseFloat(e.target.value) }));
-    durationSlider.addEventListener('input', (e) => saveState({ silenceDuration: parseFloat(e.target.value) }));
-    skipSpeedSlider.addEventListener('input', (e) => saveState({ skipSpeed: parseFloat(e.target.value) }));
+
+    // Going manual starts from the values on screen, i.e. the automatic ones
+    const saveSilenceValues = () => saveState({
+        threshold: parseFloat(thresholdSlider.value),
+        silenceDuration: parseFloat(durationSlider.value),
+        skipSpeed: parseFloat(skipSpeedSlider.value)
+    });
+    for (const slider of [thresholdSlider, durationSlider, skipSpeedSlider]) {
+        slider.addEventListener('input', () => {
+            autoSilenceToggle.checked = false;
+            saveSilenceValues();
+        });
+    }
+    autoSilenceToggle.addEventListener('change', saveSilenceValues);
 
     // Toggle Listeners
     silenceToggle.addEventListener('change', () => saveState({}));
@@ -228,11 +255,24 @@ document.addEventListener('DOMContentLoaded', () => {
     darkWebexToggle.addEventListener('change', () => saveState({}));
     darkRecmanToggle.addEventListener('change', () => saveState({}));
 
-    // Expand menu listener
-    darkModeExpand.addEventListener('click', () => {
-        darkModeOptions.classList.toggle('open');
-        darkModeExpand.classList.toggle('open');
-    });
+    // Tile options: one panel open at a time
+    const expanders = document.querySelectorAll('[aria-controls]');
+    for (const button of expanders) {
+        button.addEventListener('click', () => {
+            const opening = button.getAttribute('aria-expanded') === 'false';
+            for (const other of expanders) {
+                const open = opening && other === button;
+                other.setAttribute('aria-expanded', open);
+                document.getElementById(other.getAttribute('aria-controls')).hidden = !open;
+            }
+        });
+    }
+
+    // Info
+    document.getElementById('version').textContent = 'Versione ' + chrome.runtime.getManifest().version;
+    document.getElementById('info-btn').addEventListener('click', () => info.showModal());
+    document.getElementById('info-close').addEventListener('click', () => info.close());
+    info.addEventListener('click', (e) => { if (e.target === info) info.close(); }); // click outside
 
     resetBtn.addEventListener('click', () => {
         saveState({ speed: 1.0 });
@@ -243,9 +283,13 @@ document.addEventListener('DOMContentLoaded', () => {
         chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
             if (tabs[0]) {
                 chrome.tabs.sendMessage(tabs[0].id, { command: "getVideoState" }, (response) => {
+                    void chrome.runtime.lastError; // no video in this tab: nothing to show
                     if (response && response.duration) {
                         cachedDuration = response.duration;
                         cachedCurrentTime = response.currentTime;
+                        cachedAutoThreshold = response.autoThreshold;
+                        cachedSilenceRatio = response.silenceRatio;
+                        updateSilenceSliders();
                         updateRemainingTimeLabel();
                     }
                 });
