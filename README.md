@@ -65,7 +65,7 @@ Supera i limiti imposti dai player nativi:
 *   Rileva la pagina di login SSO e inserisce automaticamente le credenziali procedendo con l'invio del form, riducendo a zero i passaggi ripetitivi per accedere alle lezioni.
 
 ### 🌙 Smart Dark Mode (Modalità Scura)
-<p align="center"><img src="docs/screenshots/05-chiaro-o-scuro.png" alt="Il popup in chiaro e in scuro, accanto alle pagine di RecMan e Webex nei due temi" width="760"></p>
+<p align="center"><img src="docs/screenshots/05-chiaro-o-scuro.png" alt="Il popup e le pagine di RecMan e Webex, metà in chiaro e metà in scuro" width="760"></p>
 
 *   Applica un tema scuro iniettando filtri CSS intelligenti a livello del tag `<html>`.
 *   **Re-inversione mirata**: Previene l'inversione di colori su flussi video, canvas di disegno, immagini e avatar per mantenerli naturali.
