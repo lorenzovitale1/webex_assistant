@@ -20,6 +20,8 @@
 
 L'estensione ottimizza il tempo di studio permettendo di velocizzare la riproduzione, saltare automaticamente i silenzi e calcolare il tempo di visione effettivo in base alla velocità impostata.
 
+<p align="center"><img src="docs/screenshots/01-panoramica.png" alt="Il popup dell'estensione accanto a un player con la pillola del tempo rimanente" width="860"></p>
+
 ---
 
 ## 🌐 Piattaforme Supportate
@@ -34,10 +36,15 @@ L'estensione si attiva automaticamente sui seguenti domini:
 ## ✨ Funzionalità in Dettaglio
 
 ### ⏭️ Skip Automatico dei Silenzi (Silence Skipper)
+<p align="center"><img src="docs/screenshots/02-salta-i-silenzi.png" alt="Il pannello dei silenzi in modalità automatica" width="760"></p>
+
 Grazie all'integrazione con le **Web Audio API**, l'estensione analizza lo spettro audio del video in tempo reale:
-*   **Soglia Volume (Volume Threshold)**: Regolabile da `0%` a `20%`. Sotto questo livello, l'estensione considera il frammento come "silenzioso" (il segnale viene leggermente amplificato per supportare i video SharePoint a basso volume).
-*   **Ritardo Skip (Skip Delay)**: Regolabile da `0.0s` a `3.0s`. Definisce la durata minima del silenzio continuativo prima che si attivi l'accelerazione.
-*   **Velocità di Skip**: Regolabile da `2.0x` a `16.0x`. Quando viene rilevato un silenzio, il video avanza rapidamente a questa velocità, ritornando istantaneamente alla velocità normale appena il docente riprende a parlare.
+*   **Modalità Automatica** (attiva di default): riconosce da sola il rumore di fondo e il livello della voce, e aggiorna la soglia durante la visione.
+*   **Ripresa anticipata**: durante lo skip l'audio è muto. Quando il docente riprende a parlare, il video torna a poco prima della voce, così l'inizio delle parole non viene tagliato.
+*   **Modalità Manuale**: aprendo la tendina si vedono i valori in uso. Spostandone uno si passa al manuale, partendo da quelli automatici:
+    *   **Soglia Volume (Volume Threshold)**: Regolabile da `0%` a `60%`. Sotto questo livello, l'estensione considera il frammento come "silenzioso".
+    *   **Ritardo Skip (Skip Delay)**: Regolabile da `0.0s` a `3.0s`. Definisce la durata minima del silenzio continuativo prima che si attivi l'accelerazione.
+    *   **Velocità di Skip**: Regolabile da `2.0x` a `16.0x`. La velocità a cui il video avanza durante i silenzi.
 
 ### ⚡ Controllo Preciso della Velocità
 Supera i limiti imposti dai player nativi:
@@ -46,14 +53,20 @@ Supera i limiti imposti dai player nativi:
 *   **Pulsante di Reset**: Ripristina istantaneamente la velocità a `1.00x` con un click.
 
 ### ⏱️ Stima del Tempo Rimanente Effettivo
-*   Calcola la durata residua del video **scalata in base alla velocità di riproduzione corrente** ($TempoRimanente = TempoNominale / Velocità$).
-*   **Iniezione nel Player**: Mostra il tempo calcolato (es. `[- 12:34]`) sia all'interno del popup che direttamente nella barra dei controlli del player originale (compatibile con i player Webex e SharePoint/FluentUI).
+<p align="center"><img src="docs/screenshots/03-tempo-nel-player.png" alt="La pillola nel player con ora di fine e tempo risparmiato" width="760"></p>
+
+*   Calcola la durata residua del video **scalata in base alla velocità di riproduzione corrente**.
+*   **Tiene conto dei silenzi**: se lo skip è attivo, misura quanta parte della lezione viene saltata e la applica al tempo che resta. È una stima, che diventa più precisa man mano che si guarda il video.
+*   **Iniezione nel Player**: Mostra il tempo calcolato (es. `12:34 alla fine`) sia all'interno del popup che direttamente nella barra dei controlli del player originale (compatibile con i player Webex e SharePoint/FluentUI).
+*   **Dettagli al passaggio del mouse**: la pillola nel player mostra a che ora finirai e quanto risparmi con i silenzi. Durante uno skip diventa blu e indica "Salto la pausa".
 
 ### 🔑 Autocompilazione Login (SSO Webex)
 *   Memorizza in sicurezza la tua email istituzionale (`@mail.polimi.it` o `@polimi.it`).
 *   Rileva la pagina di login SSO e inserisce automaticamente le credenziali procedendo con l'invio del form, riducendo a zero i passaggi ripetitivi per accedere alle lezioni.
 
 ### 🌙 Smart Dark Mode (Modalità Scura)
+<p align="center"><img src="docs/screenshots/05-chiaro-e-scuro.png" alt="Il popup in tema scuro e in tema chiaro" width="760"></p>
+
 *   Applica un tema scuro iniettando filtri CSS intelligenti a livello del tag `<html>`.
 *   **Re-inversione mirata**: Previene l'inversione di colori su flussi video, canvas di disegno, immagini e avatar per mantenerli naturali.
 *   **Fix Full-Screen**: Gestisce correttamente lo stato a schermo intero per evitare conflitti di inversione.
@@ -97,7 +110,9 @@ Utile per testare modifiche locali o versioni non ancora pubblicate:
 
 Il progetto è strutturato in modo leggero e performante senza l'uso di framework esterni:
 *   `manifest.json`: Definisce le autorizzazioni (storage), i pattern di attivazione dell'estensione per i domini Webex, SharePoint e RecMan Polimi utilizzando le specifiche **Manifest V3**.
-*   [content.js](webex_assistant_extension/content.js): Script iniettato nelle pagine web. Si occupa del rilevamento dei video, della gestione dell'AudioContext, del calcolo del tempo rimanente e dell'iniezione dell'interfaccia nel player.
+*   [content.js](webex_assistant_extension/content.js): Script iniettato nelle pagine web. Si occupa del rilevamento dei video, della gestione dell'AudioContext e del calcolo del tempo rimanente.
+*   [silence.js](webex_assistant_extension/silence.js): Logica dei silenzi (soglia automatica, punto di ripresa, stima del tempo), condivisa tra pagina e popup. Test: `node --test`.
+*   [time-pill.js](webex_assistant_extension/time-pill.js): Pillola con il tempo rimanente nella barra del player.
 *   [popup.html](webex_assistant_extension/popup.html) & [popup.js](webex_assistant_extension/popup.js): Definiscono l'interfaccia grafica popup dell'estensione (gestione dello stato, regolazione dei parametri in tempo reale tramite messaggistica inter-script).
 
 ## 🐛 Supporto e Segnalazioni
