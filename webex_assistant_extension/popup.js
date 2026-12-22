@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isSavingEmail) {
                 saveEmailBtn.style.opacity = '0';
                 
-                // Dopo che l'opacità è andata a 0 (300ms), nascondi e resetta
+                // Once the opacity has reached 0 (300ms), hide and reset
                 setTimeout(() => {
                     if (isSavingEmail) {
                         isSavingEmail = false;

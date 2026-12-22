@@ -4,141 +4,145 @@
 
 # Polimi Webex Assistant
 
-**Le lezioni registrate, senza tempi morti.**<br>
-Salta i silenzi, cambia velocità e scopri a che ora finisci davvero.<br>
-Per Webex, Microsoft Stream (SharePoint) e RecMan Polimi.
+**English** · [Italiano](README.it.md)
 
-<a href="https://chromewebstore.google.com/detail/iajeiajiibocdhcdhopeckdalaeeihln"><img src="https://developer.chrome.com/static/docs/webstore/branding/image/YT2Grfi9vEBa2wAPzhWa.png" alt="Disponibile nel Chrome Web Store" height="58"></a>
+**Recorded lectures, without the dead time.**<br>
+Skip silences, change speed and know when you will really finish.<br>
+For Webex, Microsoft Stream (SharePoint) and RecMan Polimi.
+
+<a href="https://chromewebstore.google.com/detail/iajeiajiibocdhcdhopeckdalaeeihln"><img src="https://developer.chrome.com/static/docs/webstore/branding/image/YT2Grfi9vEBa2wAPzhWa.png" alt="Available in the Chrome Web Store" height="58"></a>
 
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/iajeiajiibocdhcdhopeckdalaeeihln?style=flat-square&label=store&color=2e62f0&logo=google-chrome&logoColor=white)](https://chromewebstore.google.com/detail/iajeiajiibocdhcdhopeckdalaeeihln)
-[![Ultima release](https://img.shields.io/github/v/release/lorenzovitale1/webex_assistant?style=flat-square&label=release&color=1b47a8)](https://github.com/lorenzovitale1/webex_assistant/releases/latest)
-[![Licenza: GPL-3.0](https://img.shields.io/github/license/lorenzovitale1/webex_assistant?style=flat-square&label=licenza&color=34c96a)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/lorenzovitale1/webex_assistant?style=flat-square&label=release&color=1b47a8)](https://github.com/lorenzovitale1/webex_assistant/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/github/license/lorenzovitale1/webex_assistant?style=flat-square&label=license&color=34c96a)](LICENSE)
 
-[Funzioni](#funzioni) · [Installazione](#installazione) · [Problemi comuni](#problemi-comuni) · [Privacy](#privacy) · [Per chi sviluppa](#per-chi-sviluppa)
+[Features](#features) · [Installation](#installation) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy) · [For developers](#for-developers)
 
 <br>
 
-<img src="docs/screenshots/01-panoramica.png" alt="Il popup dell'estensione accanto a un player con la pillola del tempo rimanente" width="880">
+<img src="docs/screenshots/en/01-overview.png" alt="The extension popup next to a player with the time left pill" width="880">
 
 </div>
 
-## Funzioni
+## Features
 
-### Salta le pause, non le parole
+### Skip the pauses, not the words
 
-Riconosce da sola il rumore dell'aula e la voce del docente: non devi regolare nulla. Durante le pause il video accelera senza audio, poi riprende **poco prima** che il docente torni a parlare, così l'inizio delle frasi non viene tagliato.
+It tells room noise from the lecturer's voice on its own, so there is nothing to set up. During pauses the video speeds up without sound, then resumes **just before** the lecturer speaks again, so the first words are not cut off.
 
-<p align="center"><img src="docs/screenshots/02-salta-i-silenzi.png" alt="Il pannello dei silenzi in modalità automatica" width="780"></p>
+<p align="center"><img src="docs/screenshots/en/02-skip-silences.png" alt="The silence settings in automatic mode" width="780"></p>
 
 <details>
-<summary><b>Regolare i valori a mano</b></summary>
+<summary><b>Adjusting the values by hand</b></summary>
 <br>
 
-Apri la freccia del riquadro "Salta i silenzi". I valori di partenza sono quelli in uso; se ne sposti uno, passi alla modalità manuale.
+Open the arrow on the "Skip silences" tile. The sliders start from the values in use; moving one switches to manual mode.
 
-| Valore | Intervallo | A cosa serve |
+| Value | Range | What it does |
 | --- | --- | --- |
-| Soglia volume | 0% – 60% | Sotto questo livello l'audio è considerato silenzio |
-| Ritardo skip | 0 – 3 s | Quanto deve durare il silenzio prima di accelerare |
-| Velocità di skip | 2× – 16× | La velocità del video durante i silenzi |
+| Volume threshold | 0% – 60% | Below this level, audio counts as silence |
+| Skip delay | 0 – 3 s | How long the silence must last before speeding up |
+| Skip speed | 2× – 16× | The speed of the video during silences |
 
 </details>
 
-### Sai a che ora finisci davvero
+### Know when you will really finish
 
-Una pillola nel player mostra quanto manca alla fine, tenendo conto della velocità e delle pause che verranno saltate. Passaci sopra per vedere a che ora finisci e quanto tempo risparmi. È una stima, e diventa più precisa man mano che guardi.
+A pill in the player shows how long is left, counting your speed and the pauses that will be skipped. Hover over it to see when you will finish and how much time you save. It is an estimate, and it gets more accurate as you watch.
 
-<p align="center"><img src="docs/screenshots/03-tempo-nel-player.png" alt="La pillola nel player con ora di fine e tempo risparmiato" width="780"></p>
+<p align="center"><img src="docs/screenshots/en/03-time-in-player.png" alt="The pill in the player with finish time and time saved" width="780"></p>
 
-### Tutto a portata di un tocco
+### Everything one click away
 
-- **Velocità da 0.25× a 10×**, sincronizzata con il menu del player.
-- **Login automatico**: inserisce la tua email istituzionale nella pagina di accesso di Webex.
-- **Quattro riquadri** per accendere e spegnere le funzioni, con le opzioni dietro la freccia.
+- **Speed from 0.25× to 10×**, in sync with the player's own menu.
+- **Auto login**: fills in your university email on the Webex sign-in page.
+- **Four tiles** to turn features on and off, with their options behind the arrow.
 
-<p align="center"><img src="docs/screenshots/04-tutto-in-un-tocco.png" alt="Il popup con la velocità e i quattro riquadri delle funzioni" width="780"></p>
+<p align="center"><img src="docs/screenshots/en/04-one-click-away.png" alt="The popup with the speed and the four feature tiles" width="780"></p>
 
-### Chiaro o scuro, scegli tu
+### Light or dark, you choose
 
-La modalità scura cambia il popup e le pagine di Webex e RecMan. Puoi attivarla solo su uno dei due siti; video e immagini mantengono i loro colori.
+Dark mode changes the popup and the Webex and RecMan pages. You can turn it on for just one of the two sites; videos and images keep their colors.
 
-<p align="center"><img src="docs/screenshots/05-chiaro-o-scuro.png" alt="Il popup e le pagine di RecMan e Webex, metà in chiaro e metà in scuro" width="780"></p>
+<p align="center"><img src="docs/screenshots/en/05-light-or-dark.png" alt="The popup and the RecMan and Webex pages, half light and half dark" width="780"></p>
 
-## Installazione
+## Installation
 
-1. Apri **[Polimi Webex Assistant sul Chrome Web Store](https://chromewebstore.google.com/detail/iajeiajiibocdhcdhopeckdalaeeihln)**.
-2. Clicca su **Aggiungi** e poi su **Aggiungi estensione**.
-3. Dall'icona del puzzle in alto a destra, fissa l'estensione per averla sempre a portata di mano.
+1. Open **[Polimi Webex Assistant on the Chrome Web Store](https://chromewebstore.google.com/detail/iajeiajiibocdhcdhopeckdalaeeihln)**.
+2. Click **Add to Chrome**, then **Add extension**.
+3. Pin the extension from the puzzle icon at the top right, to keep it at hand.
 
-Funziona su Chrome e sui browser basati su Chromium. Gli aggiornamenti arrivano da soli. L'interfaccia è in italiano o in inglese, secondo la lingua del browser.
+It works on Chrome and Chromium-based browsers, and updates itself. The interface is in English or Italian, depending on the browser language.
 
 <details>
-<summary><b>Installazione manuale, senza lo store</b></summary>
+<summary><b>Manual installation, without the store</b></summary>
 <br>
 
-1. Scarica lo zip dall'[ultima release](https://github.com/lorenzovitale1/webex_assistant/releases/latest) ed estrailo in una cartella permanente.
-2. Apri `chrome://extensions/` e attiva la **Modalità sviluppatore**.
-3. Clicca su **Carica estensione non pacchettizzata** e scegli la cartella che contiene `manifest.json`.
+1. Download the zip from the [latest release](https://github.com/lorenzovitale1/webex_assistant/releases/latest) and extract it to a permanent folder.
+2. Open `chrome://extensions/` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the folder that contains `manifest.json`.
 
-Se hai clonato la repository, la cartella è `webex_assistant_extension`.
+If you cloned the repository, the folder is `webex_assistant_extension`.
 
 </details>
 
-## Problemi comuni
+## Troubleshooting
 
 > [!IMPORTANT]
-> **Il salto dei silenzi non parte?** Fai clic in un punto qualsiasi della pagina o del player. Chrome permette di analizzare l'audio solo dopo un'interazione.
+> **Silence skipping does not start?** Click anywhere on the page or the player. Chrome only allows audio to be analyzed after an interaction.
 
-Per tutto il resto, [apri una segnalazione](https://github.com/lorenzovitale1/webex_assistant/issues).
+For anything else, [open an issue](https://github.com/lorenzovitale1/webex_assistant/issues), in English or Italian.
 
 ## Privacy
 
-Le impostazioni e l'email restano sul tuo dispositivo (`chrome.storage.local`). L'audio è analizzato al momento nel browser: non viene registrato né inviato. Nessun server, nessun tracciamento.
+Your settings and email stay on your device (`chrome.storage.local`). Audio is analyzed in the browser as it plays: it is never recorded or sent anywhere. No servers, no tracking.
 
-L'estensione si attiva solo su `*.webex.com`, `*.sharepoint.com` e `*.ceda.polimi.it`.
+The extension only runs on `*.webex.com`, `*.sharepoint.com` and `*.ceda.polimi.it`.
 
-## Per chi sviluppa
+## For developers
 
 <details>
-<summary><b>Struttura del progetto</b></summary>
+<summary><b>Project structure</b></summary>
 <br>
 
-Manifest V3, JavaScript senza framework né dipendenze.
+Manifest V3, plain JavaScript, no frameworks or dependencies.
 
-| File | Contenuto |
+| File | Contents |
 | --- | --- |
-| [manifest.json](webex_assistant_extension/manifest.json) | Permessi e siti supportati |
-| [content.js](webex_assistant_extension/content.js) | Rilevamento del video, audio, velocità, modalità scura e login |
-| [silence.js](webex_assistant_extension/silence.js) | Soglia automatica, punto di ripresa e stima del tempo |
-| [time-pill.js](webex_assistant_extension/time-pill.js) | Pillola del tempo rimanente nel player |
-| [popup.html](webex_assistant_extension/popup.html), [popup.js](webex_assistant_extension/popup.js) | Interfaccia del popup |
-| [_locales](webex_assistant_extension/_locales) | Testi in italiano e in inglese |
-| [tests](tests) | Test |
+| [manifest.json](webex_assistant_extension/manifest.json) | Permissions and supported sites |
+| [content.js](webex_assistant_extension/content.js) | Video detection, audio, speed, dark mode and login |
+| [silence.js](webex_assistant_extension/silence.js) | Automatic threshold, resume point and time estimate |
+| [time-pill.js](webex_assistant_extension/time-pill.js) | Time left pill in the player |
+| [popup.html](webex_assistant_extension/popup.html), [popup.js](webex_assistant_extension/popup.js) | Popup interface |
+| [_locales](webex_assistant_extension/_locales) | English and Italian texts |
+| [tests](tests) | Tests |
+
+To add a language, copy `_locales/en` to a folder named after its [locale code](https://developer.chrome.com/docs/extensions/reference/api/i18n#locales) and translate the messages.
 
 </details>
 
 <details>
-<summary><b>Test e nuove versioni</b></summary>
+<summary><b>Tests and releases</b></summary>
 <br>
 
-I test usano solo Node.js:
+The tests only need Node.js:
 
 ```
 node --test
 ```
 
-Per pubblicare una versione: **Actions > Release > Run workflow**. Il workflow esegue i test, aggiorna il numero in `manifest.json` e crea la release con lo zip per lo store.
+To publish a version: **Actions > Release > Run workflow**. The workflow runs the tests, updates the number in `manifest.json` and creates the release with the zip for the store.
 
 </details>
 
-## Licenza
+## License
 
-Copyright © 2026 Lorenzo Vitale. Distribuito con licenza **[GNU GPL v3.0](LICENSE)**, con un **termine aggiuntivo di attribuzione** ai sensi della Sezione 7(b) (vedi [NOTICE](NOTICE)).
+Copyright © 2026 Lorenzo Vitale. Released under the **[GNU GPL v3.0](LICENSE)**, with an **additional attribution term** under Section 7(b) (see [NOTICE](NOTICE)).
 
-Puoi usare, modificare e ridistribuire il codice, anche in altri progetti, a queste condizioni:
+You may use, modify and redistribute the code, including in other projects, under these conditions:
 
-- l'opera derivata deve essere rilasciata anch'essa sotto GPL v3.0, con il codice sorgente disponibile;
-- devi mantenere l'attribuzione **"Based on Polimi Webex Assistant by Lorenzo Vitale"** con il link a questo repository, nei file sorgente che contengono il codice e nei crediti del tuo progetto (ad esempio nel README);
-- devi includere i file `LICENSE` e `NOTICE`.
+- derivative works must also be released under GPL v3.0, with their source code available;
+- you must keep the attribution **"Based on Polimi Webex Assistant by Lorenzo Vitale"** with the link to this repository, in the source files that contain the code and in your project's credits (for example in the README);
+- you must include the `LICENSE` and `NOTICE` files.
 
-<sub>Progetto indipendente, non affiliato a Cisco, Microsoft o al Politecnico di Milano.</sub>
+<sub>Independent project, not affiliated with Cisco, Microsoft or Politecnico di Milano.</sub>
