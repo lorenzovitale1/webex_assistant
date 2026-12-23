@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let cachedAutoThreshold = null;
     let cachedSilenceRatio = 0;
     let cachedSkipSpeed = 4;
-    let cachedSkippingAt = null; // speed right now, during a skip
+    let now = { level: 0, silentFor: 0, speedNow: null }; // what the page is doing right now
 
     let isSavingEmail = false;
     const originalSaveIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>`;
@@ -171,10 +171,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const setMeter = (id, part, text) => {
+    const setMeter = (id, part, text, limit = '') => {
         const value = document.getElementById(id);
         value.textContent = text;
-        value.nextElementSibling.style.setProperty('--fill', part * 100 + '%');
+        value.nextElementSibling.textContent = limit;
+        value.parentElement.style.setProperty('--fill', Math.min(1, part) * 100 + '%');
     };
 
     // Sliders for the manual values, cards and read-only meters for the automatic ones.
@@ -187,12 +188,12 @@ document.addEventListener('DOMContentLoaded', () => {
         setSlider(durationSlider, durationLabel, silenceDuration, durationText);
         setSlider(skipSpeedSlider, skipSpeedLabel, skipSpeed, times(skipSpeedSlider, skipSpeed, 1));
 
-        const speeds = skipLevel(config).passed;
-        const [slowest, fastest] = [speeds[0][1], speeds.at(-1)[1]];
-        setMeter('threshold-now', threshold / thresholdSlider.max, thresholdText);
-        setMeter('duration-now', silenceDuration / durationSlider.max, durationText);
-        setMeter('skip-speed-now', (cachedSkippingAt ?? 0) / skipSpeedSlider.max,
-            cachedSkippingAt ? cachedSkippingAt + '×' : slowest === fastest ? slowest + '×' : `${slowest}–${fastest}×`);
+        const speedNow = now.speedNow ?? config.speed;
+        const silentFor = Math.min(now.silentFor, silenceDuration);
+        setMeter('volume-now', now.level / thresholdSlider.max, now.level.toFixed(1), ' / ' + thresholdText);
+        setMeter('silence-now', silentFor / silenceDuration, silentFor.toFixed(1), ' / ' + durationText);
+        setMeter('speed-now', speedNow / skipSpeedSlider.max, parseFloat(speedNow.toFixed(2)) + '×');
+        document.getElementById('values-now').style.setProperty('--mark', threshold / thresholdSlider.max * 100 + '%');
 
         const manual = config.autoSilence === false;
         document.getElementById('manual-options').hidden = !manual;
@@ -351,7 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         cachedAutoThreshold = response.autoThreshold;
                         cachedSilenceRatio = response.silenceRatio;
                         cachedSkipSpeed = response.skipSpeed;
-                        cachedSkippingAt = response.skippingAt;
+                        now = response;
                         updateSilenceSliders();
                         updateRemainingTimeLabel();
                     }
@@ -364,5 +365,5 @@ document.addEventListener('DOMContentLoaded', () => {
     requestVideoState();
 
     // Set interval to update data in real time as long as the popup is open
-    setInterval(requestVideoState, 250);
+    setInterval(requestVideoState, 100);
 });

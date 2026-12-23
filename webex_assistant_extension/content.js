@@ -153,6 +153,7 @@ let audioTicker = null;
 let isAudioConnected = false;
 let skipper = new SilenceSkipper();
 let lastScale = null; // what the levels depend on: the player's volume, or none if heard ahead
+let lastLevel = 0; // volume heard now, for the popup
 let lastRatio = 0; // share of silence in the last video, first guess for the next one
 window._polimiVideoSpeedExpected = null;
 
@@ -178,7 +179,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 autoThreshold: skipper.auto.value,
                 silenceRatio: silenceRatio(),
                 skipSpeed: averageSkipSpeed(),
-                skippingAt: targetSpeed() > config.speed ? targetSpeed() : null
+                level: currentVideo.paused ? 0 : lastLevel,
+                silentFor: skipper.silentFor / config.speed, // as heard, like the skip delay
+                speedNow: currentVideo.playbackRate
             });
         }
         // No answer from frames without a video: the first answer is the one the popup gets
@@ -466,7 +469,8 @@ function monitorAudio(video) {
     }
 
     const watchedBefore = skipper.watched;
-    const action = skipper.step(video.currentTime, timeline?.levelAt(video.currentTime) ?? currentLevel(), currentSettings(), config.speed);
+    lastLevel = timeline?.levelAt(video.currentTime) ?? currentLevel();
+    const action = skipper.step(video.currentTime, lastLevel, currentSettings(), config.speed);
 
     // During a skip the speed follows the length of the pause and the loaded video
     if (action || (skipper.isSkipping && video.playbackRate !== targetSpeed())) {

@@ -404,21 +404,44 @@
             font-size: 11px;
         }
 
-        .meters b {
-            display: block;
+        .meters div {
+            font-size: 13px;
+            line-height: 1.2;
+        }
+
+        .meters b,
+        .meters small {
             font-size: 13px;
             font-weight: 600;
             line-height: 1.2;
             font-variant-numeric: tabular-nums;
         }
 
+        .meters small {
+            font-weight: 400;
+            color: var(--text-soft);
+        }
+
         .meters i {
             display: block;
+            position: relative;
             height: 4px;
             margin-top: 3px;
             border-radius: 4px;
             background: linear-gradient(90deg, var(--cyan), var(--blue)) 0 / var(--fill, 0%) 100% no-repeat, var(--track);
-            transition: background-size .2s;
+            transition: background-size .1s linear;
+        }
+
+        /* Where the volume counts as silence */
+        #volume-now ~ i::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: var(--mark, 0%);
+            width: 2px;
+            height: 8px;
+            border-radius: 1px;
+            background: var(--text);
         }
 
         /* Switch */
@@ -721,18 +744,18 @@
                 </div>
                 <div class="meters" id="values-now" hidden>
                     <div title="__MSG_thresholdHint__">
-                        <span class="soft">__MSG_threshold__</span>
-                        <b id="threshold-now"></b>
+                        <span class="soft">__MSG_volumeNow__</span>
+                        <b id="volume-now"></b><small></small>
                         <i></i>
                     </div>
                     <div title="__MSG_skipDelayHint__">
-                        <span class="soft">__MSG_skipDelay__</span>
-                        <b id="duration-now"></b>
+                        <span class="soft">__MSG_silenceNow__</span>
+                        <b id="silence-now"></b><small></small>
                         <i></i>
                     </div>
                     <div title="__MSG_skipSpeedHint__">
-                        <span class="soft">__MSG_skipSpeed__</span>
-                        <b id="skip-speed-now"></b>
+                        <span class="soft">__MSG_speedNow__</span>
+                        <b id="speed-now"></b><small></small>
                         <i></i>
                     </div>
                 </div>
