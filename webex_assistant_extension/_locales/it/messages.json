@@ -98,6 +98,9 @@
   "levelIntenseNote": {
     "message": "Il più rapido, anche nelle pause brevi"
   },
+  "volumeNow": {
+    "message": "Volume"
+  },
   "speedNow": {
     "message": "Velocità ora"
   },
