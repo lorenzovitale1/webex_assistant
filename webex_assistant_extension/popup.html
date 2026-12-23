@@ -312,6 +312,45 @@
             font-variant-numeric: tabular-nums;
         }
 
+        /* One choice out of a few */
+        .segments {
+            display: flex;
+            margin-top: 4px;
+            padding: 2px;
+            background: var(--track);
+            border-radius: 10px;
+        }
+
+        .segments label {
+            position: relative;
+            flex: 1;
+            font-size: 12px;
+            line-height: 20px;
+            text-align: center;
+            border-radius: 8px;
+            transition: background-color .2s, color .2s;
+        }
+
+        .segments input {
+            -webkit-appearance: none;
+            appearance: none;
+            position: absolute;
+            inset: 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .segments label:has(:checked) {
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, var(--blue), var(--navy));
+        }
+
+        .segments[hidden],
+        input[type="range"][hidden] {
+            display: none;
+        }
+
         /* Switch */
         .switch {
             position: relative;
@@ -585,7 +624,12 @@
                 <span title="__MSG_skipSpeedHint__">__MSG_skipSpeed__</span>
                 <span id="skip-speed-label"></span>
             </div>
-            <input type="range" id="skip-speed-slider" min="2" max="16" step="0.5" value="4" aria-label="__MSG_skipSpeed__">
+            <input type="range" id="skip-speed-slider" min="2" max="16" step="0.5" value="4" aria-label="__MSG_skipSpeed__" hidden>
+            <div class="segments" id="skip-levels" role="radiogroup" aria-label="__MSG_skipSpeed__">
+                <label><input type="radio" name="skip-level" value="light">__MSG_levelLight__</label>
+                <label><input type="radio" name="skip-level" value="balanced">__MSG_levelBalanced__</label>
+                <label><input type="radio" name="skip-level" value="intense">__MSG_levelIntense__</label>
+            </div>
         </section>
 
         <section class="panel glass" id="dark-mode-options" hidden>

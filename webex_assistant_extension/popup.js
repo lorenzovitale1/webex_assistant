@@ -43,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const durationLabel = document.getElementById('duration-label');
     const skipSpeedSlider = document.getElementById('skip-speed-slider');
     const skipSpeedLabel = document.getElementById('skip-speed-label');
+    const skipLevels = document.getElementById('skip-levels');
 
     const saveEmailBtn = document.getElementById('save-email-btn');
     const remainingTimeLabel = document.getElementById('remaining-time-label');
@@ -79,6 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
         speed: 1.0,
         silenceSkip: false,
         autoSilence: true,
+        skipLevel: 'balanced',
         showRemainingTime: true,
         darkMode: false,
         darkModeWebex: true,
@@ -164,7 +166,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const { threshold, silenceDuration, skipSpeed } = silenceSettings(config, cachedAutoThreshold);
         setSlider(thresholdSlider, thresholdLabel, threshold, parseFloat(threshold).toFixed(1) + '%');
         setSlider(durationSlider, durationLabel, silenceDuration, parseFloat(silenceDuration).toFixed(1) + ' s');
-        setSlider(skipSpeedSlider, skipSpeedLabel, skipSpeed, config.autoSilence === false ? times(skipSpeedSlider, skipSpeed, 1) : '4–16×');
+
+        const manual = config.autoSilence === false;
+        const speeds = skipLevel(config).passed;
+        const [slowest, fastest] = [speeds[0][1], speeds.at(-1)[1]];
+        setSlider(skipSpeedSlider, skipSpeedLabel, skipSpeed,
+            manual ? times(skipSpeedSlider, skipSpeed, 1) : slowest === fastest ? slowest + '×' : `${slowest}–${fastest}×`);
+        skipSpeedSlider.hidden = !manual;
+        skipLevels.hidden = manual;
+        skipLevels.querySelector(`[value="${config.skipLevel}"]`).checked = true;
     };
 
     const updateRemainingTimeLabel = () => {
@@ -270,6 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     autoSilenceToggle.addEventListener('change', saveSilenceValues);
+    skipLevels.addEventListener('change', (e) => saveState({ skipLevel: e.target.value }));
 
     // Toggle Listeners
     silenceToggle.addEventListener('change', () => saveState({}));

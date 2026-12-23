@@ -30,6 +30,8 @@ For Webex, Microsoft Stream (SharePoint) and RecMan Polimi.
 
 It tells room noise from the lecturer's voice on its own, so there is nothing to set up. It listens to the part of the video already loaded, so it knows how long each pause is: it speeds up to 16× and slows down **just before** the lecturer speaks again, without cutting words off. On a slow connection it holds back to avoid freezing the video.
 
+Three levels, behind the arrow on the tile: **Light** (4×), **Balanced** (4× to 16×, the default) and **Intense** (8× to 16×).
+
 <p align="center"><img src="docs/screenshots/en/02-skip-silences.png" alt="The silence settings in automatic mode" width="780"></p>
 
 <details>

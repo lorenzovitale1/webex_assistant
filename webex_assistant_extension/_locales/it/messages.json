@@ -83,6 +83,15 @@
   "skipSpeedHint": {
     "message": "La velocità a cui andrà il video durante i silenzi"
   },
+  "levelLight": {
+    "message": "Leggero"
+  },
+  "levelBalanced": {
+    "message": "Bilanciato"
+  },
+  "levelIntense": {
+    "message": "Intenso"
+  },
   "emailPlaceholder": {
     "message": "nome@mail.polimi.it"
   },

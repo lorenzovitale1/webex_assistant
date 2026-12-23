@@ -30,6 +30,8 @@ Per Webex, Microsoft Stream (SharePoint) e RecMan Polimi.
 
 Riconosce da sola il rumore dell'aula e la voce del docente: non devi regolare nulla. Ascolta la parte di video già caricata, quindi sa quanto dura ogni pausa: accelera fino a 16× e rallenta **poco prima** che il docente torni a parlare, senza tagliare le parole. Con una connessione lenta si trattiene, per non bloccare il video.
 
+Tre livelli, dietro la freccia del riquadro: **Leggero** (4×), **Bilanciato** (da 4× a 16×, il predefinito) e **Intenso** (da 8× a 16×).
+
 <p align="center"><img src="docs/screenshots/it/02-salta-i-silenzi.png" alt="Il pannello dei silenzi in modalità automatica" width="780"></p>
 
 <details>

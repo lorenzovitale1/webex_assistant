@@ -16,18 +16,29 @@
 // it can be tested with: node --test
 
 const AUTO_SILENCE_DURATION = 0.7; // seconds
-// Skip speed with so many seconds of silence left, when the audio ahead is known:
-// slows down in steps, to be back at normal speed before the voice.
-const VOICE_SKIP_SPEEDS = [[0, 0], [0.5, 4], [0.8, 8], [1.3, 16]];
-
-// When it is not known, skip speed after so many seconds of silence. The faster it goes,
-// the more of the first word is lost, so only long pauses are worth it. There is no
-// rewind to recover that word, because every seek makes the player stutter.
-const AUTO_SKIP_SPEEDS = [[0, 4], [4, 8], [15, 16]];
-
-// Fastest skip allowed with so many seconds of video already loaded: at 16× a slow
-// download empties the buffer in a moment, and the video freezes.
-const BUFFER_SKIP_SPEEDS = [[0, 0], [5, 4], [20, 8], [40, 16]];
+// Skip speeds, as [from this many seconds, speed]:
+// - left: by silence left, when the audio ahead is known. It slows down in steps, to be
+//   back at normal speed before the voice.
+// - passed: by silence already passed, when it is not known. The faster it goes, the more
+//   of the first word is lost, so only long pauses are worth it. There is no rewind to
+//   recover that word, because every seek makes the player stutter.
+// - loaded: the fastest allowed by the video already loaded. At 16× a slow download
+//   empties the buffer in a moment, and the video freezes.
+const BALANCED = {
+    left: [[0, 0], [0.5, 4], [0.8, 8], [1.3, 16]],
+    passed: [[0, 4], [4, 8], [15, 16]],
+    loaded: [[0, 0], [5, 4], [20, 8], [40, 16]]
+};
+const SKIP_LEVELS = {
+    light: { ...BALANCED, left: [[0, 0], [0.5, 4]], passed: [[0, 4]] },
+    balanced: BALANCED,
+    intense: {
+        left: [[0, 0], [0.7, 8], [1.3, 16]],
+        passed: [[0, 8], [4, 16]],
+        loaded: [[0, 0], [5, 4], [10, 8], [25, 16]]
+    }
+};
+const skipLevel = (config) => SKIP_LEVELS[config.skipLevel] ?? BALANCED;
 
 const lookup = (table, value) => table.findLast(([from]) => value >= from)[1];
 
@@ -41,14 +52,15 @@ const RATIO_PRIOR_WEIGHT = 120; // seconds the previous video's ratio is worth
 function silenceSettings(config, autoThreshold, silentFor = 0, ahead = Infinity, untilVoice = null) {
     const manual = config.autoSilence === false;
     const threshold = manual ? config.threshold : autoThreshold ?? config.threshold;
-    const autoSpeed = untilVoice ? Infinity : lookup(AUTO_SKIP_SPEEDS, silentFor);
+    const level = manual ? BALANCED : skipLevel(config);
+    const autoSpeed = untilVoice ? Infinity : lookup(level.passed, silentFor);
     return {
         threshold,
         silenceDuration: manual ? config.silenceDuration : AUTO_SILENCE_DURATION,
         skipSpeed: Math.min(
             manual ? config.skipSpeed : autoSpeed,
-            lookup(BUFFER_SKIP_SPEEDS, ahead),
-            untilVoice ? lookup(VOICE_SKIP_SPEEDS, untilVoice(threshold)) : Infinity
+            lookup(level.loaded, ahead),
+            untilVoice ? lookup(level.left, untilVoice(threshold)) : Infinity
         )
     };
 }
@@ -128,7 +140,7 @@ class SilenceSkipper {
 
     // Average speed of the skips so far.
     get skipSpeed() {
-        return this.skipWall ? this.skipped / this.skipWall : AUTO_SKIP_SPEEDS[0][1];
+        return this.skipWall ? this.skipped / this.skipWall : BALANCED.passed[0][1];
     }
 
     // Length of the current silence, in seconds of video.
@@ -171,5 +183,5 @@ class SilenceSkipper {
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { silenceSettings, watchTime, bufferedAhead, AutoThreshold, SilenceSkipper };
+    module.exports = { SKIP_LEVELS, silenceSettings, watchTime, bufferedAhead, AutoThreshold, SilenceSkipper };
 }

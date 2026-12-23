@@ -1,7 +1,7 @@
 // Run with: node --test
 const test = require('node:test');
 const assert = require('node:assert');
-const { silenceSettings, watchTime, bufferedAhead, AutoThreshold, SilenceSkipper } = require('../webex_assistant_extension/silence.js');
+const { SKIP_LEVELS, silenceSettings, watchTime, bufferedAhead, AutoThreshold, SilenceSkipper } = require('../webex_assistant_extension/silence.js');
 
 const TICK = 0.0107;
 
@@ -90,6 +90,19 @@ test('the longer the pause, the faster the skip', () => {
     assert.deepEqual(play(new SilenceSkipper(), onePause(10, 13), 20).rates, [4]);
     assert.deepEqual(play(new SilenceSkipper(), onePause(10, 20), 30).rates, [4, 8]);
     assert.deepEqual(play(new SilenceSkipper(), onePause(10, 70), 80).rates, [4, 8, 16]);
+});
+
+test('each level has its own speeds', () => {
+    const speeds = (skipLevel, untilVoice) => [1, 10, 60].map((s) =>
+        silenceSettings({ skipLevel }, 10, untilVoice ? 0 : s, Infinity, untilVoice && (() => s)).skipSpeed);
+    assert.deepEqual(Object.keys(SKIP_LEVELS), ['light', 'balanced', 'intense']);
+    assert.deepEqual(speeds('light', false), [4, 4, 4]);
+    assert.deepEqual(speeds('balanced', false), [4, 8, 16]);
+    assert.deepEqual(speeds('intense', false), [8, 16, 16]);
+    assert.deepEqual(speeds('light', true), [4, 4, 4]);
+    assert.deepEqual(speeds('balanced', true), [8, 16, 16]);
+    assert.deepEqual(speeds('intense', true), [8, 16, 16]);
+    assert.deepEqual(speeds(undefined, true), speeds('balanced', true)); // saved before levels existed
 });
 
 test('the less video is loaded, the slower the skip', () => {

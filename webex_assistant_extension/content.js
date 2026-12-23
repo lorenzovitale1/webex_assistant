@@ -17,6 +17,7 @@ let config = {
     speed: 1.0,
     silenceSkip: false,
     autoSilence: true,
+    skipLevel: 'balanced',
     showRemainingTime: true,
     darkMode: false,
     threshold: 2.0,
