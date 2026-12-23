@@ -417,6 +417,12 @@
             font-variant-numeric: tabular-nums;
         }
 
+        /* As wide as two digits and a dot: what follows stays put */
+        .meters b {
+            display: inline-block;
+            min-width: calc(2ch + .3em);
+        }
+
         .meters small {
             font-weight: 400;
             color: var(--text-soft);

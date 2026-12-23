@@ -171,6 +171,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // Always the same number of digits (9.8, 21), so nothing moves as the value changes
+    const steady = (value, decimals = 1) => value.toFixed(value >= 9.95 ? decimals - 1 : decimals);
+    let volumeText = steady(0);
+    let volumeTextAt = 0;
+
     // A bar filled up to `value` out of `max`, with an optional mark at `limit`
     const setMeter = (id, max, value, text, limit, limitText = '') => {
         const number = document.getElementById(id);
@@ -193,9 +198,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const speedNow = now.speedNow ?? config.speed;
         const skipDelay = now.skipDelay ?? silenceDuration;
-        setMeter('volume-now', thresholdSlider.max, now.level, now.level.toFixed(1), threshold, ' / ' + thresholdText);
-        setMeter('silence-now', durationSlider.max, now.silentFor, now.silentFor.toFixed(1), skipDelay, ` / ${skipDelay.toFixed(1)} s`);
-        setMeter('speed-now', skipSpeedSlider.max, speedNow, parseFloat(speedNow.toFixed(2)) + '×');
+        // The bar follows the voice, the number only four times a second to stay readable
+        if (performance.now() - volumeTextAt > 250) {
+            volumeText = steady(now.level);
+            volumeTextAt = performance.now();
+        }
+        setMeter('volume-now', thresholdSlider.max, now.level, volumeText, threshold, ' / ' + thresholdText);
+        setMeter('silence-now', 1, now.silentFor, steady(now.silentFor), skipDelay, ` / ${skipDelay.toFixed(1)} s`);
+        setMeter('speed-now', skipSpeedSlider.max, speedNow,
+            steady(speedNow, Number.isInteger(+(config.speed * 10).toFixed(3)) ? 1 : 2) + '×');
 
         const manual = config.autoSilence === false;
         document.getElementById('manual-options').hidden = !manual;
