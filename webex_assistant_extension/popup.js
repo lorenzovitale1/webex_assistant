@@ -190,10 +190,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const speedNow = now.speedNow ?? config.speed;
         const silentFor = Math.min(now.silentFor, silenceDuration);
-        setMeter('volume-now', now.level / thresholdSlider.max, now.level.toFixed(1), ' / ' + thresholdText);
-        setMeter('silence-now', silentFor / silenceDuration, silentFor.toFixed(1), ' / ' + durationText);
+        setMeter('threshold-now', threshold / thresholdSlider.max, thresholdText);
+        setMeter('duration-now', silentFor / silenceDuration, silentFor.toFixed(1), ' / ' + durationText);
         setMeter('speed-now', speedNow / skipSpeedSlider.max, parseFloat(speedNow.toFixed(2)) + '×');
-        document.getElementById('values-now').style.setProperty('--mark', threshold / thresholdSlider.max * 100 + '%');
+        document.getElementById('values-now').style.setProperty('--mark', Math.min(1, now.level / thresholdSlider.max) * 100 + '%');
 
         const manual = config.autoSilence === false;
         document.getElementById('manual-options').hidden = !manual;
@@ -365,5 +365,6 @@ document.addEventListener('DOMContentLoaded', () => {
     requestVideoState();
 
     // Set interval to update data in real time as long as the popup is open
-    setInterval(requestVideoState, 100);
+    // Often enough to see a skip slow down, which takes about 0.2 s
+    setInterval(requestVideoState, 50);
 });

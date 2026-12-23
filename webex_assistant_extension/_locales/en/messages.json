@@ -98,12 +98,6 @@
   "levelIntenseNote": {
     "message": "The fastest, even in short pauses"
   },
-  "volumeNow": {
-    "message": "Volume"
-  },
-  "silenceNow": {
-    "message": "Silence"
-  },
   "speedNow": {
     "message": "Speed now"
   },

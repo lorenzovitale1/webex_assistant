@@ -429,11 +429,11 @@
             margin-top: 3px;
             border-radius: 4px;
             background: linear-gradient(90deg, var(--cyan), var(--blue)) 0 / var(--fill, 0%) 100% no-repeat, var(--track);
-            transition: background-size .1s linear;
+            transition: background-size .25s ease-out;
         }
 
-        /* Where the volume counts as silence */
-        #volume-now ~ i::after {
+        /* The volume right now: silence while it stays inside the threshold's bar */
+        #threshold-now ~ i::after {
             content: '';
             position: absolute;
             top: -2px;
@@ -442,6 +442,7 @@
             height: 8px;
             border-radius: 1px;
             background: var(--text);
+            transition: left .1s linear;
         }
 
         /* Switch */
@@ -744,13 +745,13 @@
                 </div>
                 <div class="meters" id="values-now" hidden>
                     <div title="__MSG_thresholdHint__">
-                        <span class="soft">__MSG_volumeNow__</span>
-                        <b id="volume-now"></b><small></small>
+                        <span class="soft">__MSG_threshold__</span>
+                        <b id="threshold-now"></b><small></small>
                         <i></i>
                     </div>
                     <div title="__MSG_skipDelayHint__">
-                        <span class="soft">__MSG_silenceNow__</span>
-                        <b id="silence-now"></b><small></small>
+                        <span class="soft">__MSG_skipDelay__</span>
+                        <b id="duration-now"></b><small></small>
                         <i></i>
                     </div>
                     <div title="__MSG_skipSpeedHint__">
