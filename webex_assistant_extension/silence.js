@@ -16,10 +16,16 @@
 // it can be tested with: node --test
 
 const AUTO_SILENCE_DURATION = 0.7; // seconds
-const AUTO_SKIP_SPEED = 8;
+// Skip speed after so many seconds of silence. The faster it goes, the more of the
+// first word is lost, so only long pauses are worth it. There is no rewind to recover
+// that word, because every seek makes the player stutter.
+const AUTO_SKIP_SPEEDS = [[0, 4], [4, 8], [15, 16]];
 
-const RESUME_MARGIN = 0.3; // seconds of silence left before the voice comes back
-const AUDIO_LAG = 0.05; // seconds between the audio being analysed and video.currentTime
+// Fastest skip allowed with so many seconds of video already loaded: at 16× a slow
+// download empties the buffer in a moment, and the video freezes.
+const BUFFER_SKIP_SPEEDS = [[0, 0], [5, 4], [20, 8], [40, 16]];
+
+const lookup = (table, value) => table.findLast(([from]) => value >= from)[1];
 
 const LEVEL_BINS = 200; // 0.5% each
 const LEVEL_HALF_LIFE = 90; // seconds of video after which a sample counts half
@@ -27,18 +33,19 @@ const LEVEL_WARMUP = 3; // seconds of video needed before trusting the estimate
 const RATIO_PRIOR_WEIGHT = 120; // seconds the previous video's ratio is worth
 
 // The values actually in use: automatic ones, or the user's own.
-function silenceSettings(config, autoThreshold) {
+function silenceSettings(config, autoThreshold, silentFor = 0, ahead = Infinity) {
+    const maxSkipSpeed = lookup(BUFFER_SKIP_SPEEDS, ahead);
     if (config.autoSilence === false) {
         return {
             threshold: config.threshold,
             silenceDuration: config.silenceDuration,
-            skipSpeed: config.skipSpeed
+            skipSpeed: Math.min(config.skipSpeed, maxSkipSpeed)
         };
     }
     return {
         threshold: autoThreshold ?? config.threshold,
         silenceDuration: AUTO_SILENCE_DURATION,
-        skipSpeed: AUTO_SKIP_SPEED
+        skipSpeed: Math.min(lookup(AUTO_SKIP_SPEEDS, silentFor), maxSkipSpeed)
     };
 }
 
@@ -46,6 +53,14 @@ function silenceSettings(config, autoThreshold) {
 function watchTime(left, speed, skipSpeed, ratio) {
     const skipped = skipSpeed > speed ? ratio : 0;
     return left * (1 - skipped) / speed + left * skipped / skipSpeed;
+}
+
+// Seconds of video already loaded after `time`, given video.buffered.
+function bufferedAhead(buffered, time) {
+    for (let i = 0; i < buffered.length; i++) {
+        if (buffered.start(i) <= time && time < buffered.end(i)) return buffered.end(i) - time;
+    }
+    return 0;
 }
 
 // Learns background noise and voice level, and puts the threshold in between.
@@ -83,13 +98,14 @@ class AutoThreshold {
     }
 }
 
-// Decides when to start skipping and where to resume.
+// Decides when to start and stop skipping.
 class SilenceSkipper {
     constructor(previousRatio = 0) {
         this.auto = new AutoThreshold();
         this.previousRatio = previousRatio;
         this.watched = 0;
         this.skipped = 0;
+        this.skipWall = 0; // seconds it took to go through the skipped ones
         this.lastTime = null;
         this.reset();
     }
@@ -98,9 +114,7 @@ class SilenceSkipper {
     reset() {
         this.isSkipping = false;
         this.silenceStart = null;
-        this.lastSilent = null;
         this.lastTime = null;
-        this.replayFrom = this.replayTo = -1;
     }
 
     // Share of the video spent skipping, starting from the previous video's one.
@@ -108,8 +122,18 @@ class SilenceSkipper {
         return (this.skipped + this.previousRatio * RATIO_PRIOR_WEIGHT) / (this.watched + RATIO_PRIOR_WEIGHT);
     }
 
+    // Average speed of the skips so far.
+    get skipSpeed() {
+        return this.skipWall ? this.skipped / this.skipWall : AUTO_SKIP_SPEEDS[0][1];
+    }
+
+    // Length of the current silence, in seconds of video.
+    get silentFor() {
+        return this.silenceStart === null ? 0 : this.lastTime - this.silenceStart;
+    }
+
     // Call often with the playback position and the current volume level.
-    // Returns null, { type: 'skip' } or { type: 'resume', at: seconds }.
+    // Returns null, 'skip' or 'resume'.
     step(time, level, settings, speed) {
         const delta = this.lastTime === null ? 0 : time - this.lastTime;
         this.lastTime = time;
@@ -118,40 +142,30 @@ class SilenceSkipper {
 
         this.watched += delta;
         // Speeding up lowers the measured level, so only normal playback is learned from
-        if (this.isSkipping) this.skipped += delta;
-        else this.auto.add(level, delta);
+        if (this.isSkipping) {
+            this.skipped += delta;
+            this.skipWall += delta / Math.max(settings.skipSpeed, speed);
+        } else {
+            this.auto.add(level, delta);
+        }
 
         if (level <= settings.threshold) {
-            this.lastSilent = time;
             if (this.silenceStart === null) this.silenceStart = time;
             if (this.isSkipping || settings.skipSpeed <= speed) return null;
-            // A sound already played back once must not trigger a second rewind.
-            if (time >= this.replayFrom && time <= this.replayTo) return null;
             if (time - this.silenceStart > settings.silenceDuration * speed) {
                 this.isSkipping = true;
-                this.skipStart = time;
-                return { type: 'skip' };
+                return 'skip';
             }
             return null;
         }
 
         this.silenceStart = null;
         if (!this.isSkipping) return null;
-
-        // Voice is back, but at this speed part of it is already gone: go back to
-        // just before the last moment known to be silent.
-        const margin = RESUME_MARGIN + settings.skipSpeed * AUDIO_LAG;
-        const at = Math.max(this.skipStart, (this.lastSilent ?? this.skipStart) - margin);
         this.isSkipping = false;
-        this.skipped -= time - at;
-        this.watched -= time - at;
-        this.replayFrom = at;
-        this.replayTo = time;
-        this.lastTime = null;
-        return { type: 'resume', at };
+        return 'resume';
     }
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { silenceSettings, watchTime, AutoThreshold, SilenceSkipper };
+    module.exports = { silenceSettings, watchTime, bufferedAhead, AutoThreshold, SilenceSkipper };
 }

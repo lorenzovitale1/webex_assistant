@@ -28,7 +28,7 @@ Per Webex, Microsoft Stream (SharePoint) e RecMan Polimi.
 
 ### Salta le pause, non le parole
 
-Riconosce da sola il rumore dell'aula e la voce del docente: non devi regolare nulla. Durante le pause il video accelera senza audio, poi riprende **poco prima** che il docente torni a parlare, così l'inizio delle frasi non viene tagliato.
+Riconosce da sola il rumore dell'aula e la voce del docente: non devi regolare nulla. Durante le pause il video accelera, poi torna alla tua velocità **appena** il docente ricomincia a parlare. Più la pausa è lunga, più accelera: 4×, 8× dopo 4 secondi, 16× dopo 15. Con una connessione lenta si trattiene, per non bloccare il video.
 
 <p align="center"><img src="docs/screenshots/it/02-salta-i-silenzi.png" alt="Il pannello dei silenzi in modalità automatica" width="780"></p>
 
@@ -42,7 +42,7 @@ Apri la freccia del riquadro "Salta i silenzi". I valori di partenza sono quelli
 | --- | --- | --- |
 | Soglia volume | 0% – 60% | Sotto questo livello l'audio è considerato silenzio |
 | Ritardo skip | 0 – 3 s | Quanto deve durare il silenzio prima di accelerare |
-| Velocità di skip | 2× – 16× | La velocità del video durante i silenzi |
+| Velocità di skip | 2× – 16× | La velocità del video durante i silenzi, se ne è già caricato abbastanza |
 
 </details>
 
@@ -111,7 +111,7 @@ Manifest V3, JavaScript senza framework né dipendenze.
 | --- | --- |
 | [manifest.json](webex_assistant_extension/manifest.json) | Permessi e siti supportati |
 | [content.js](webex_assistant_extension/content.js) | Rilevamento del video, audio, velocità, modalità scura e login |
-| [silence.js](webex_assistant_extension/silence.js) | Soglia automatica, punto di ripresa e stima del tempo |
+| [silence.js](webex_assistant_extension/silence.js) | Soglia automatica, velocità di skip e stima del tempo |
 | [time-pill.js](webex_assistant_extension/time-pill.js) | Pillola del tempo rimanente nel player |
 | [popup.html](webex_assistant_extension/popup.html), [popup.js](webex_assistant_extension/popup.js) | Interfaccia del popup |
 | [_locales](webex_assistant_extension/_locales) | Testi in italiano e in inglese |

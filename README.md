@@ -28,7 +28,7 @@ For Webex, Microsoft Stream (SharePoint) and RecMan Polimi.
 
 ### Skip the pauses, not the words
 
-It tells room noise from the lecturer's voice on its own, so there is nothing to set up. During pauses the video speeds up without sound, then resumes **just before** the lecturer speaks again, so the first words are not cut off.
+It tells room noise from the lecturer's voice on its own, so there is nothing to set up. During pauses the video speeds up, then returns to your speed **as soon as** the lecturer speaks again. The longer the pause, the faster it goes: 4×, 8× after 4 seconds, 16× after 15. On a slow connection it holds back to avoid freezing the video.
 
 <p align="center"><img src="docs/screenshots/en/02-skip-silences.png" alt="The silence settings in automatic mode" width="780"></p>
 
@@ -42,7 +42,7 @@ Open the arrow on the "Skip silences" tile. The sliders start from the values in
 | --- | --- | --- |
 | Volume threshold | 0% – 60% | Below this level, audio counts as silence |
 | Skip delay | 0 – 3 s | How long the silence must last before speeding up |
-| Skip speed | 2× – 16× | The speed of the video during silences |
+| Skip speed | 2× – 16× | The speed of the video during silences, if enough of it is already loaded |
 
 </details>
 
@@ -111,7 +111,7 @@ Manifest V3, plain JavaScript, no frameworks or dependencies.
 | --- | --- |
 | [manifest.json](webex_assistant_extension/manifest.json) | Permissions and supported sites |
 | [content.js](webex_assistant_extension/content.js) | Video detection, audio, speed, dark mode and login |
-| [silence.js](webex_assistant_extension/silence.js) | Automatic threshold, resume point and time estimate |
+| [silence.js](webex_assistant_extension/silence.js) | Automatic threshold, skip speed and time estimate |
 | [time-pill.js](webex_assistant_extension/time-pill.js) | Time left pill in the player |
 | [popup.html](webex_assistant_extension/popup.html), [popup.js](webex_assistant_extension/popup.js) | Popup interface |
 | [_locales](webex_assistant_extension/_locales) | English and Italian texts |

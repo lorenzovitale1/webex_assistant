@@ -21,7 +21,7 @@ let config = {
     darkMode: false,
     threshold: 2.0,
     silenceDuration: 1.0,
-    skipSpeed: 8.0,
+    skipSpeed: 4.0,
     darkModeWebex: true,
     darkModeRecMan: true
 };
@@ -148,11 +148,9 @@ function applyDarkMode(enabled) {
 let audioCtx = null;
 let analyser = null;
 let source = null;
-let gainNode = null;
 let audioTicker = null;
 let isAudioConnected = false;
 let skipper = new SilenceSkipper();
-let isRewinding = false; // our own seek, back to just before the voice
 let lastVolume = null;
 let lastRatio = 0; // share of silence in the last video, first guess for the next one
 window._polimiVideoSpeedExpected = null;
@@ -177,7 +175,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 duration: currentVideo.duration,
                 currentTime: currentVideo.currentTime,
                 autoThreshold: skipper.auto.value,
-                silenceRatio: silenceRatio()
+                silenceRatio: silenceRatio(),
+                skipSpeed: averageSkipSpeed()
             });
         }
         // No answer from frames without a video: the first answer is the one the popup gets
@@ -254,7 +253,6 @@ function handleVideoPlayer() {
                     audioCtx = null;
                     analyser = null;
                     source = null;
-                    gainNode = null;
                     audioTicker = null;
                     isAudioConnected = false;
                 }
@@ -312,7 +310,7 @@ function updateTimePill(video) {
     }
     if (timeLeft <= 0) return;
 
-    const projectedLeft = watchTime(timeLeft, config.speed, currentSettings().skipSpeed, silenceRatio());
+    const projectedLeft = watchTime(timeLeft, config.speed, averageSkipSpeed(), silenceRatio());
     showTimePill(projectedLeft, timeLeft / config.speed - projectedLeft, skipper.isSkipping);
 }
 
@@ -326,11 +324,17 @@ function formatTimeContent(totalSeconds) {
 }
 
 function currentSettings() {
-    return silenceSettings(config, skipper.auto.value);
+    const ahead = bufferedAhead(currentVideo.buffered, currentVideo.currentTime);
+    return silenceSettings(config, skipper.auto.value, skipper.silentFor, ahead);
 }
 
 function targetSpeed() {
-    return skipper.isSkipping ? currentSettings().skipSpeed : config.speed;
+    return skipper.isSkipping ? Math.max(currentSettings().skipSpeed, config.speed) : config.speed;
+}
+
+// How fast silences go by on average, for the time estimate
+function averageSkipSpeed() {
+    return config.autoSilence === false ? config.skipSpeed : skipper.skipSpeed;
 }
 
 function silenceRatio() {
@@ -395,10 +399,8 @@ function connectNodes(video) {
         analyser.smoothingTimeConstant = 0.1; // Makes the graph reactive
 
         source = audioCtx.createMediaElementSource(video);
-        gainNode = audioCtx.createGain(); // Mutes the output while skipping
         source.connect(analyser);
-        analyser.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
+        analyser.connect(audioCtx.destination);
 
         // Clocked by the audio itself: requestAnimationFrame and timers stop or slow
         // down when the tab is in background, leaving the video stuck at skip speed.
@@ -414,15 +416,8 @@ function connectNodes(video) {
     }
 }
 
-function setMuted(muted) {
-    // Short fade to avoid clicks
-    gainNode?.gain.setTargetAtTime(muted ? 0 : 1, audioCtx.currentTime, 0.01);
-}
-
 function stopAudioMonitoring() {
     skipper.reset();
-    isRewinding = false;
-    setMuted(false);
 }
 
 function currentLevel() {
@@ -443,12 +438,8 @@ function monitorAudio(video) {
 
     if (video.seeking) {
         // The user moved elsewhere: what we knew about the current silence is void
-        if (!isRewinding) cancelSkip(video);
+        cancelSkip(video);
         return;
-    }
-    if (isRewinding) {
-        isRewinding = false;
-        setMuted(false);
     }
 
     // The analysed audio follows the player's volume, so levels change with it
@@ -465,14 +456,9 @@ function monitorAudio(video) {
     const watchedBefore = skipper.watched;
     const action = skipper.step(video.currentTime, currentLevel(), currentSettings(), config.speed);
 
-    if (action?.type === 'skip') {
-        setMuted(true);
+    // During a skip the speed follows the length of the pause and the loaded video
+    if (action || (skipper.isSkipping && video.playbackRate !== targetSpeed())) {
         setActualSpeed(video, targetSpeed());
-        updateTimePill(video);
-    } else if (action?.type === 'resume') {
-        isRewinding = true;
-        setActualSpeed(video, config.speed);
-        video.currentTime = action.at;
         updateTimePill(video);
     }
 
@@ -487,8 +473,8 @@ function cancelSkip(video) {
     const wasSkipping = skipper.isSkipping;
     skipper.reset();
     if (wasSkipping) {
-        setMuted(false);
         setActualSpeed(video, config.speed);
+        updateTimePill(video);
     }
 }
 
