@@ -62,9 +62,6 @@
   "automaticHint": {
     "message": "Detects the background noise and the lecturer's voice on its own"
   },
-  "automaticNote": {
-    "message": "Moving a slider switches to manual"
-  },
   "threshold": {
     "message": "Volume threshold"
   },
@@ -91,6 +88,18 @@
   },
   "levelIntense": {
     "message": "Intense"
+  },
+  "levelLightNote": {
+    "message": "The most natural, barely noticeable"
+  },
+  "levelBalancedNote": {
+    "message": "The longer the pause, the faster"
+  },
+  "levelIntenseNote": {
+    "message": "The fastest, even in short pauses"
+  },
+  "valuesNow": {
+    "message": "Values"
   },
   "emailPlaceholder": {
     "message": "name@mail.polimi.it"

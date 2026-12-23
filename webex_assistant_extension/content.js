@@ -177,7 +177,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 currentTime: currentVideo.currentTime,
                 autoThreshold: skipper.auto.value,
                 silenceRatio: silenceRatio(),
-                skipSpeed: averageSkipSpeed()
+                skipSpeed: averageSkipSpeed(),
+                skippingAt: targetSpeed() > config.speed ? targetSpeed() : null
             });
         }
         // No answer from frames without a video: the first answer is the one the popup gets

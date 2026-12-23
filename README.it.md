@@ -38,7 +38,7 @@ Tre livelli, dietro la freccia del riquadro: **Leggero** (4×), **Bilanciato** (
 <summary><b>Regolare i valori a mano</b></summary>
 <br>
 
-Apri la freccia del riquadro "Salta i silenzi". I valori di partenza sono quelli in uso; se ne sposti uno, passi alla modalità manuale.
+Apri la freccia del riquadro "Salta i silenzi" e spegni "Automatico": compaiono gli slider, che partono dai valori in uso.
 
 | Valore | Intervallo | A cosa serve |
 | --- | --- | --- |

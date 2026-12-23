@@ -38,7 +38,7 @@ Three levels, behind the arrow on the tile: **Light** (4×), **Balanced** (4× t
 <summary><b>Adjusting the values by hand</b></summary>
 <br>
 
-Open the arrow on the "Skip silences" tile. The sliders start from the values in use; moving one switches to manual mode.
+Open the arrow on the "Skip silences" tile and turn off "Automatic": the sliders appear, starting from the values in use.
 
 | Value | Range | What it does |
 | --- | --- | --- |

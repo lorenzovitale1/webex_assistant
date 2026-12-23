@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const skipSpeedSlider = document.getElementById('skip-speed-slider');
     const skipSpeedLabel = document.getElementById('skip-speed-label');
     const skipLevels = document.getElementById('skip-levels');
+    const valuesBtn = document.getElementById('values-btn');
 
     const saveEmailBtn = document.getElementById('save-email-btn');
     const remainingTimeLabel = document.getElementById('remaining-time-label');
@@ -59,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let cachedAutoThreshold = null;
     let cachedSilenceRatio = 0;
     let cachedSkipSpeed = 4;
+    let cachedSkippingAt = null; // speed right now, during a skip
 
     let isSavingEmail = false;
     const originalSaveIcon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>`;
@@ -73,6 +75,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (h > 0) return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
         return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
     };
+
+    const levels = {
+        light: ['levelLight', 'levelLightNote'],
+        balanced: ['levelBalanced', 'levelBalancedNote'],
+        intense: ['levelIntense', 'levelIntenseNote']
+    };
+    const levelInUse = () => config.skipLevel in levels ? config.skipLevel : 'balanced';
 
     // Default config
     let config = {
@@ -143,7 +152,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // One-line status under each tile's name
         const setNote = (id, text) => { document.getElementById(id).textContent = text; };
-        setNote('silence-note', !state.silenceSkip ? msg('skipOff') : msg(state.autoSilence !== false ? 'automatic' : 'manualValues'));
+        setNote('silence-note', !state.silenceSkip ? msg('skipOff') :
+            state.autoSilence === false ? msg('manualValues') : `${msg('automatic')} · ${msg(levels[levelInUse()][0])}`);
         setNote('time-note', msg(state.showRemainingTime !== false ? 'timeShown' : 'timeHidden'));
         setNote('dark-note', msg(state.darkMode ? 'darkOn' : 'darkOff'));
         setNote('login-note', msg(state.studentEmail ? 'loginOn' : 'addEmail'));
@@ -161,20 +171,34 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Shows the values in use, so in automatic mode the sliders follow the detected ones
+    const setMeter = (id, part, text) => {
+        const value = document.getElementById(id);
+        value.textContent = text;
+        value.nextElementSibling.style.setProperty('--fill', part * 100 + '%');
+    };
+
+    // Sliders for the manual values, cards and read-only meters for the automatic ones.
+    // The sliders follow the automatic values too: going manual starts from there.
     const updateSilenceSliders = () => {
         const { threshold, silenceDuration, skipSpeed } = silenceSettings(config, cachedAutoThreshold);
-        setSlider(thresholdSlider, thresholdLabel, threshold, parseFloat(threshold).toFixed(1) + '%');
-        setSlider(durationSlider, durationLabel, silenceDuration, parseFloat(silenceDuration).toFixed(1) + ' s');
+        const thresholdText = parseFloat(threshold).toFixed(1) + '%';
+        const durationText = parseFloat(silenceDuration).toFixed(1) + ' s';
+        setSlider(thresholdSlider, thresholdLabel, threshold, thresholdText);
+        setSlider(durationSlider, durationLabel, silenceDuration, durationText);
+        setSlider(skipSpeedSlider, skipSpeedLabel, skipSpeed, times(skipSpeedSlider, skipSpeed, 1));
 
-        const manual = config.autoSilence === false;
         const speeds = skipLevel(config).passed;
         const [slowest, fastest] = [speeds[0][1], speeds.at(-1)[1]];
-        setSlider(skipSpeedSlider, skipSpeedLabel, skipSpeed,
-            manual ? times(skipSpeedSlider, skipSpeed, 1) : slowest === fastest ? slowest + '×' : `${slowest}–${fastest}×`);
-        skipSpeedSlider.hidden = !manual;
-        skipLevels.hidden = manual;
-        skipLevels.querySelector(`[value="${config.skipLevel}"]`).checked = true;
+        setMeter('threshold-now', threshold / thresholdSlider.max, thresholdText);
+        setMeter('duration-now', silenceDuration / durationSlider.max, durationText);
+        setMeter('skip-speed-now', (cachedSkippingAt ?? 0) / skipSpeedSlider.max,
+            cachedSkippingAt ? cachedSkippingAt + '×' : slowest === fastest ? slowest + '×' : `${slowest}–${fastest}×`);
+
+        const manual = config.autoSilence === false;
+        document.getElementById('manual-options').hidden = !manual;
+        document.getElementById('auto-options').hidden = manual;
+        document.getElementById('level-note').textContent = msg(levels[levelInUse()][1]);
+        skipLevels.querySelector(`[value="${levelInUse()}"]`).checked = true;
     };
 
     const updateRemainingTimeLabel = () => {
@@ -274,10 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
         skipSpeed: parseFloat(skipSpeedSlider.value)
     });
     for (const slider of [thresholdSlider, durationSlider, skipSpeedSlider]) {
-        slider.addEventListener('input', () => {
-            autoSilenceToggle.checked = false;
-            saveSilenceValues();
-        });
+        slider.addEventListener('input', saveSilenceValues);
     }
     autoSilenceToggle.addEventListener('change', saveSilenceValues);
     skipLevels.addEventListener('change', (e) => saveState({ skipLevel: e.target.value }));
@@ -289,8 +310,14 @@ document.addEventListener('DOMContentLoaded', () => {
     darkWebexToggle.addEventListener('change', () => saveState({}));
     darkRecmanToggle.addEventListener('change', () => saveState({}));
 
+    valuesBtn.addEventListener('click', () => {
+        const values = document.getElementById('values-now');
+        values.hidden = !values.hidden;
+        valuesBtn.setAttribute('aria-expanded', !values.hidden);
+    });
+
     // Tile options: one panel open at a time
-    const expanders = document.querySelectorAll('[aria-controls]');
+    const expanders = document.querySelectorAll('.tiles [aria-controls]');
     for (const button of expanders) {
         button.addEventListener('click', () => {
             const opening = button.getAttribute('aria-expanded') === 'false';
@@ -324,6 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         cachedAutoThreshold = response.autoThreshold;
                         cachedSilenceRatio = response.silenceRatio;
                         cachedSkipSpeed = response.skipSpeed;
+                        cachedSkippingAt = response.skippingAt;
                         updateSilenceSliders();
                         updateRemainingTimeLabel();
                     }
@@ -336,5 +364,5 @@ document.addEventListener('DOMContentLoaded', () => {
     requestVideoState();
 
     // Set interval to update data in real time as long as the popup is open
-    setInterval(requestVideoState, 1000);
+    setInterval(requestVideoState, 250);
 });

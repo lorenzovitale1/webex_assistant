@@ -62,9 +62,6 @@
   "automaticHint": {
     "message": "Riconosce da solo il rumore di fondo e la voce del docente"
   },
-  "automaticNote": {
-    "message": "Se sposti un valore passi al manuale"
-  },
   "threshold": {
     "message": "Soglia volume"
   },
@@ -91,6 +88,18 @@
   },
   "levelIntense": {
     "message": "Intenso"
+  },
+  "levelLightNote": {
+    "message": "Il più naturale, si nota appena"
+  },
+  "levelBalancedNote": {
+    "message": "Più la pausa è lunga, più accelera"
+  },
+  "levelIntenseNote": {
+    "message": "Il più rapido, anche nelle pause brevi"
+  },
+  "valuesNow": {
+    "message": "Valori"
   },
   "emailPlaceholder": {
     "message": "nome@mail.polimi.it"

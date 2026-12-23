@@ -34,6 +34,7 @@
             --hairline: rgba(15, 27, 51, .09);
             --track: rgba(40, 70, 130, .15);
             --off: rgba(90, 110, 145, .28);
+            --fill-soft: rgba(40, 70, 130, .07);
         }
 
         body.dark {
@@ -50,6 +51,7 @@
             --hairline: rgba(255, 255, 255, .09);
             --track: rgba(255, 255, 255, .17);
             --off: rgba(255, 255, 255, .2);
+            --fill-soft: rgba(255, 255, 255, .08);
         }
 
         * {
@@ -312,43 +314,111 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* One choice out of a few */
-        .segments {
-            display: flex;
-            margin-top: 4px;
-            padding: 2px;
-            background: var(--track);
-            border-radius: 10px;
+        /* Automatic silences: a small tile for each level, and the values in use */
+        .levels,
+        .meters {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
         }
 
-        .segments label {
+        #silence-options .row {
+            min-height: 34px;
+        }
+
+        .level {
             position: relative;
-            flex: 1;
-            font-size: 12px;
-            line-height: 20px;
-            text-align: center;
-            border-radius: 8px;
+            padding: 8px 10px 7px;
+            background: var(--fill-soft);
+            border-radius: 13px;
             transition: background-color .2s, color .2s;
         }
 
-        .segments input {
+        .level svg {
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .level strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .level .soft {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .level input {
             -webkit-appearance: none;
             appearance: none;
             position: absolute;
             inset: 0;
-            border-radius: 8px;
+            border-radius: 13px;
             cursor: pointer;
         }
 
-        .segments label:has(:checked) {
-            font-weight: 600;
+        .level:has(:checked) {
             color: #fff;
             background: linear-gradient(135deg, var(--blue), var(--navy));
         }
 
-        .segments[hidden],
-        input[type="range"][hidden] {
+        .level:has(:checked) .soft {
+            color: rgba(255, 255, 255, .88);
+        }
+
+        .level-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+        }
+
+        #values-btn {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--link);
+        }
+
+        #values-btn svg {
+            transition: transform .2s;
+        }
+
+        #values-btn[aria-expanded="true"] svg {
+            transform: rotate(180deg);
+        }
+
+        .meters {
+            margin: 5px 0 2px;
+        }
+
+        .meters[hidden] {
             display: none;
+        }
+
+        .meters .soft {
+            font-size: 11px;
+        }
+
+        .meters b {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .meters i {
+            display: block;
+            height: 4px;
+            margin-top: 3px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--cyan), var(--blue)) 0 / var(--fill, 0%) 100% no-repeat, var(--track);
+            transition: background-size .2s;
         }
 
         /* Switch */
@@ -603,32 +673,86 @@
             <div class="row">
                 <div title="__MSG_automaticHint__">
                     __MSG_automatic__
-                    <span class="soft">__MSG_automaticNote__</span>
                 </div>
                 <span class="switch">
                     <input type="checkbox" id="auto-silence-toggle" aria-label="__MSG_automatic__">
                     <span class="knob"></span>
                 </span>
             </div>
-            <div class="value">
-                <span title="__MSG_thresholdHint__">__MSG_threshold__</span>
-                <span id="threshold-label"></span>
+            <div id="auto-options">
+                <div class="levels" id="skip-levels" role="radiogroup" aria-label="__MSG_skipSpeed__">
+                    <label class="level">
+                        <input type="radio" name="skip-level" value="light">
+                        <svg width="20" height="16" viewBox="7 4 20 16" fill="none" stroke="currentColor" stroke-width="2.1"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M8.5 7l5 5-5 5"></path>
+                        </svg>
+                        <strong>__MSG_levelLight__</strong>
+                        <span class="soft">4×</span>
+                    </label>
+                    <label class="level">
+                        <input type="radio" name="skip-level" value="balanced">
+                        <svg width="20" height="16" viewBox="3.5 4 20 16" fill="none" stroke="currentColor" stroke-width="2.1"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 7l5 5-5 5M11.5 7l5 5-5 5"></path>
+                        </svg>
+                        <strong>__MSG_levelBalanced__</strong>
+                        <span class="soft">4–16×</span>
+                    </label>
+                    <label class="level">
+                        <input type="radio" name="skip-level" value="intense">
+                        <svg width="20" height="16" viewBox="0 4 20 16" fill="none" stroke="currentColor" stroke-width="2.1"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M1.5 7l5 5-5 5M7.5 7l5 5-5 5M13.5 7l5 5-5 5"></path>
+                        </svg>
+                        <strong>__MSG_levelIntense__</strong>
+                        <span class="soft">8–16×</span>
+                    </label>
+                </div>
+                <div class="level-info">
+                    <span class="soft" id="level-note"></span>
+                    <button id="values-btn" aria-expanded="false" aria-controls="values-now">
+                        __MSG_valuesNow__
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 9l6 6 6-6"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="meters" id="values-now" hidden>
+                    <div title="__MSG_thresholdHint__">
+                        <span class="soft">__MSG_threshold__</span>
+                        <b id="threshold-now"></b>
+                        <i></i>
+                    </div>
+                    <div title="__MSG_skipDelayHint__">
+                        <span class="soft">__MSG_skipDelay__</span>
+                        <b id="duration-now"></b>
+                        <i></i>
+                    </div>
+                    <div title="__MSG_skipSpeedHint__">
+                        <span class="soft">__MSG_skipSpeed__</span>
+                        <b id="skip-speed-now"></b>
+                        <i></i>
+                    </div>
+                </div>
             </div>
-            <input type="range" id="threshold-slider" min="0" max="60" step="0.1" value="2" aria-label="__MSG_threshold__">
-            <div class="value">
-                <span title="__MSG_skipDelayHint__">__MSG_skipDelay__</span>
-                <span id="duration-label"></span>
-            </div>
-            <input type="range" id="duration-slider" min="0" max="3" step="0.1" value="1" aria-label="__MSG_skipDelay__">
-            <div class="value">
-                <span title="__MSG_skipSpeedHint__">__MSG_skipSpeed__</span>
-                <span id="skip-speed-label"></span>
-            </div>
-            <input type="range" id="skip-speed-slider" min="2" max="16" step="0.5" value="4" aria-label="__MSG_skipSpeed__" hidden>
-            <div class="segments" id="skip-levels" role="radiogroup" aria-label="__MSG_skipSpeed__">
-                <label><input type="radio" name="skip-level" value="light">__MSG_levelLight__</label>
-                <label><input type="radio" name="skip-level" value="balanced">__MSG_levelBalanced__</label>
-                <label><input type="radio" name="skip-level" value="intense">__MSG_levelIntense__</label>
+            <div id="manual-options" hidden>
+                <div class="value">
+                    <span title="__MSG_thresholdHint__">__MSG_threshold__</span>
+                    <span id="threshold-label"></span>
+                </div>
+                <input type="range" id="threshold-slider" min="0" max="60" step="0.1" value="2" aria-label="__MSG_threshold__">
+                <div class="value">
+                    <span title="__MSG_skipDelayHint__">__MSG_skipDelay__</span>
+                    <span id="duration-label"></span>
+                </div>
+                <input type="range" id="duration-slider" min="0" max="3" step="0.1" value="1" aria-label="__MSG_skipDelay__">
+                <div class="value">
+                    <span title="__MSG_skipSpeedHint__">__MSG_skipSpeed__</span>
+                    <span id="skip-speed-label"></span>
+                </div>
+                <input type="range" id="skip-speed-slider" min="2" max="16" step="0.5" value="4" aria-label="__MSG_skipSpeed__">
             </div>
         </section>
 
