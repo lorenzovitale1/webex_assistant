@@ -101,6 +101,9 @@
   "volumeNow": {
     "message": "Volume"
   },
+  "silenceNow": {
+    "message": "Silence"
+  },
   "speedNow": {
     "message": "Speed now"
   },

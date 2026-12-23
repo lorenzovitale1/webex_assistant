@@ -181,6 +181,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 skipSpeed: averageSkipSpeed(),
                 level: currentVideo.paused ? 0 : lastLevel,
                 silentFor: skipper.silentFor / config.speed, // as heard, like the skip delay
+                skipDelay: currentSettings().silenceDuration,
                 speedNow: currentVideo.playbackRate
             });
         }

@@ -105,6 +105,19 @@ test('each level has its own speeds', () => {
     assert.deepEqual(speeds(undefined, true), speeds('balanced', true)); // saved before levels existed
 });
 
+test('a pause known to be long is skipped sooner, a short one is left alone', () => {
+    // Delay after `passed` seconds of silence with `left` still to come
+    const delay = (passed, left, config = {}) =>
+        silenceSettings({ speed: 1, ...config }, 10, passed, Infinity, () => left).silenceDuration;
+    assert.equal(delay(0, 5), 0.2);
+    assert.equal(delay(0, 1), 0.7);
+    assert.equal(delay(4.7, 0.3), 0.2); // still the same long pause near its end
+    assert.equal(delay(0, 1.4), 0.2);
+    assert.equal(delay(0, 1.4, { speed: 2 }), 0.7); // it lasts half as long to the listener
+    assert.equal(silenceSettings({ speed: 1 }, 10).silenceDuration, 0.7); // nothing heard ahead
+    assert.equal(delay(0, 5, { autoSilence: false, silenceDuration: 2, skipSpeed: 4 }), 2);
+});
+
 test('the less video is loaded, the slower the skip', () => {
     const speedWith = (config, ahead) => silenceSettings(config, 10, 60, ahead).skipSpeed;
     assert.deepEqual([60, 30, 10, 2].map((ahead) => speedWith({}, ahead)), [16, 8, 4, 0]);

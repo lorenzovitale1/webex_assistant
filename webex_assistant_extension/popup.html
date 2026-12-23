@@ -432,12 +432,14 @@
             transition: background-size .25s ease-out;
         }
 
-        #volume-now ~ i {
+        #volume-now ~ i,
+        #silence-now ~ i {
             transition-duration: .1s;
         }
 
-        /* The threshold: below this mark the volume counts as silence */
-        #volume-now ~ i::after {
+        /* The volume counts as silence below its mark, and a silence is skipped past its own */
+        #volume-now ~ i::after,
+        #silence-now ~ i::after {
             content: '';
             position: absolute;
             top: -2px;
@@ -754,8 +756,8 @@
                         <i></i>
                     </div>
                     <div title="__MSG_skipDelayHint__">
-                        <span class="soft">__MSG_skipDelay__</span>
-                        <b id="duration-now"></b><small></small>
+                        <span class="soft">__MSG_silenceNow__</span>
+                        <b id="silence-now"></b><small></small>
                         <i></i>
                     </div>
                     <div title="__MSG_skipSpeedHint__">

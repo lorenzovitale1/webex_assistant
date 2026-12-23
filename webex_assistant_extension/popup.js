@@ -171,11 +171,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const setMeter = (id, part, text, limit = '') => {
-        const value = document.getElementById(id);
-        value.textContent = text;
-        value.nextElementSibling.textContent = limit;
-        value.parentElement.style.setProperty('--fill', Math.min(1, part) * 100 + '%');
+    // A bar filled up to `value` out of `max`, with an optional mark at `limit`
+    const setMeter = (id, max, value, text, limit, limitText = '') => {
+        const number = document.getElementById(id);
+        const { style } = number.parentElement;
+        number.textContent = text;
+        number.nextElementSibling.textContent = limitText;
+        style.setProperty('--fill', Math.min(1, value / max) * 100 + '%');
+        if (limit !== undefined) style.setProperty('--mark', Math.min(1, limit / max) * 100 + '%');
     };
 
     // Sliders for the manual values, cards and read-only meters for the automatic ones.
@@ -189,11 +192,10 @@ document.addEventListener('DOMContentLoaded', () => {
         setSlider(skipSpeedSlider, skipSpeedLabel, skipSpeed, times(skipSpeedSlider, skipSpeed, 1));
 
         const speedNow = now.speedNow ?? config.speed;
-        const silentFor = Math.min(now.silentFor, silenceDuration);
-        setMeter('volume-now', now.level / thresholdSlider.max, now.level.toFixed(1), ' / ' + thresholdText);
-        setMeter('duration-now', silentFor / silenceDuration, silentFor.toFixed(1), ' / ' + durationText);
-        setMeter('speed-now', speedNow / skipSpeedSlider.max, parseFloat(speedNow.toFixed(2)) + '×');
-        document.getElementById('values-now').style.setProperty('--mark', threshold / thresholdSlider.max * 100 + '%');
+        const skipDelay = now.skipDelay ?? silenceDuration;
+        setMeter('volume-now', thresholdSlider.max, now.level, now.level.toFixed(1), threshold, ' / ' + thresholdText);
+        setMeter('silence-now', durationSlider.max, now.silentFor, now.silentFor.toFixed(1), skipDelay, ` / ${skipDelay.toFixed(1)} s`);
+        setMeter('speed-now', skipSpeedSlider.max, speedNow, parseFloat(speedNow.toFixed(2)) + '×');
 
         const manual = config.autoSilence === false;
         document.getElementById('manual-options').hidden = !manual;

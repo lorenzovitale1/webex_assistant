@@ -15,7 +15,10 @@
 // Silence logic shared by content.js and popup.js. No DOM or chrome.* here, so
 // it can be tested with: node --test
 
-const AUTO_SILENCE_DURATION = 0.7; // seconds
+// Silence to wait for before skipping, in seconds as heard. The first keeps the short
+// pauses between sentences. A pause already known to outlast it is skipped sooner.
+const AUTO_SILENCE_DURATION = 0.7;
+const KNOWN_SILENCE_DURATION = 0.2;
 // Skip speeds, as [from this many seconds, speed]:
 // - left: by silence left, when the audio ahead is known. It slows down in steps, to be
 //   back at normal speed before the voice.
@@ -53,14 +56,18 @@ function silenceSettings(config, autoThreshold, silentFor = 0, ahead = Infinity,
     const manual = config.autoSilence === false;
     const threshold = manual ? config.threshold : autoThreshold ?? config.threshold;
     const level = manual ? BALANCED : skipLevel(config);
+    const left = untilVoice ? untilVoice(threshold) : 0;
+    // Worth skipping: after the usual delay there would still be enough left to speed up
+    const isLong = silentFor + left >= AUTO_SILENCE_DURATION * (config.speed ?? 1) + level.left[1][0];
+    const autoDelay = left && isLong ? KNOWN_SILENCE_DURATION : AUTO_SILENCE_DURATION;
     const autoSpeed = untilVoice ? Infinity : lookup(level.passed, silentFor);
     return {
         threshold,
-        silenceDuration: manual ? config.silenceDuration : AUTO_SILENCE_DURATION,
+        silenceDuration: manual ? config.silenceDuration : autoDelay,
         skipSpeed: Math.min(
             manual ? config.skipSpeed : autoSpeed,
             lookup(level.loaded, ahead),
-            untilVoice ? lookup(level.left, untilVoice(threshold)) : Infinity
+            untilVoice ? lookup(level.left, left) : Infinity
         )
     };
 }
