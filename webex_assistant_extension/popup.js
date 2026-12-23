@@ -110,6 +110,10 @@ document.addEventListener('DOMContentLoaded', () => {
         label.textContent = text;
     };
 
+    // While dragging the decimals are fixed, or the text would move at every step
+    const times = (slider, value, decimals) =>
+        (slider.matches(':active') ? Number(value).toFixed(decimals) : parseFloat(value)) + '×';
+
     const updateUI = (state) => {
         if (document.activeElement !== studentEmailInput) {
             studentEmailInput.value = state.studentEmail || "";
@@ -123,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
             saveEmailBtn.style.display = 'none';
         }
 
-        setSlider(speedSlider, speedLabel, state.speed, parseFloat(state.speed) + '×');
+        setSlider(speedSlider, speedLabel, state.speed, times(speedSlider, state.speed, 2));
 
         silenceToggle.checked = state.silenceSkip || false;
         remainingTimeToggle.checked = state.showRemainingTime !== false;
@@ -160,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const { threshold, silenceDuration, skipSpeed } = silenceSettings(config, cachedAutoThreshold);
         setSlider(thresholdSlider, thresholdLabel, threshold, parseFloat(threshold).toFixed(1) + '%');
         setSlider(durationSlider, durationLabel, silenceDuration, parseFloat(silenceDuration).toFixed(1) + ' s');
-        setSlider(skipSpeedSlider, skipSpeedLabel, skipSpeed, config.autoSilence === false ? parseFloat(skipSpeed) + '×' : '4–16×');
+        setSlider(skipSpeedSlider, skipSpeedLabel, skipSpeed, config.autoSilence === false ? times(skipSpeedSlider, skipSpeed, 1) : '4–16×');
     };
 
     const updateRemainingTimeLabel = () => {
@@ -250,6 +254,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Slider Listeners (Update in real time)
     speedSlider.addEventListener('input', (e) => saveState({ speed: parseFloat(e.target.value) }));
+
+    for (const slider of [speedSlider, skipSpeedSlider]) slider.addEventListener('change', () => updateUI(config));
 
     // Going manual starts from the values on screen, i.e. the automatic ones
     const saveSilenceValues = () => saveState({

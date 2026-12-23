@@ -151,7 +151,7 @@ let source = null;
 let audioTicker = null;
 let isAudioConnected = false;
 let skipper = new SilenceSkipper();
-let lastVolume = null;
+let lastScale = null; // what the levels depend on: the player's volume, or none if heard ahead
 let lastRatio = 0; // share of silence in the last video, first guess for the next one
 window._polimiVideoSpeedExpected = null;
 
@@ -323,9 +323,17 @@ function formatTimeContent(totalSeconds) {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 }
 
+// The timeline of the audio already loaded, if it covers the current position
+function audioAhead() {
+    const timeline = audioTimelines.get(currentVideo.src);
+    return timeline?.levelAt(currentVideo.currentTime) === undefined ? null : timeline;
+}
+
 function currentSettings() {
-    const ahead = bufferedAhead(currentVideo.buffered, currentVideo.currentTime);
-    return silenceSettings(config, skipper.auto.value, skipper.silentFor, ahead);
+    const time = currentVideo.currentTime;
+    const timeline = audioAhead();
+    return silenceSettings(config, skipper.auto.value, skipper.silentFor, bufferedAhead(currentVideo.buffered, time),
+        timeline && ((threshold) => timeline.untilVoice(time, threshold)));
 }
 
 function targetSpeed() {
@@ -442,19 +450,21 @@ function monitorAudio(video) {
         return;
     }
 
-    // The analysed audio follows the player's volume, so levels change with it
-    const volume = video.muted ? 0 : video.volume;
-    if (volume !== lastVolume) {
-        lastVolume = volume;
-        skipper.auto = new AutoThreshold();
+    // The audio being played follows the player's volume, so levels change with it.
+    // The one heard ahead does not, and works even with the volume off.
+    const timeline = audioAhead();
+    const scale = timeline ?? (video.muted ? 0 : video.volume);
+    if (scale !== lastScale) {
+        lastScale = scale;
+        skipper.auto = timeline?.auto ?? new AutoThreshold();
     }
-    if (volume === 0) {
+    if (scale === 0) {
         cancelSkip(video);
         return;
     }
 
     const watchedBefore = skipper.watched;
-    const action = skipper.step(video.currentTime, currentLevel(), currentSettings(), config.speed);
+    const action = skipper.step(video.currentTime, timeline?.levelAt(video.currentTime) ?? currentLevel(), currentSettings(), config.speed);
 
     // During a skip the speed follows the length of the pause and the loaded video
     if (action || (skipper.isSkipping && video.playbackRate !== targetSpeed())) {

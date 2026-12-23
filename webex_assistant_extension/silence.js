@@ -16,9 +16,13 @@
 // it can be tested with: node --test
 
 const AUTO_SILENCE_DURATION = 0.7; // seconds
-// Skip speed after so many seconds of silence. The faster it goes, the more of the
-// first word is lost, so only long pauses are worth it. There is no rewind to recover
-// that word, because every seek makes the player stutter.
+// Skip speed with so many seconds of silence left, when the audio ahead is known:
+// slows down in steps, to be back at normal speed before the voice.
+const VOICE_SKIP_SPEEDS = [[0, 0], [0.5, 4], [0.8, 8], [1.3, 16]];
+
+// When it is not known, skip speed after so many seconds of silence. The faster it goes,
+// the more of the first word is lost, so only long pauses are worth it. There is no
+// rewind to recover that word, because every seek makes the player stutter.
 const AUTO_SKIP_SPEEDS = [[0, 4], [4, 8], [15, 16]];
 
 // Fastest skip allowed with so many seconds of video already loaded: at 16× a slow
@@ -32,20 +36,20 @@ const LEVEL_HALF_LIFE = 90; // seconds of video after which a sample counts half
 const LEVEL_WARMUP = 3; // seconds of video needed before trusting the estimate
 const RATIO_PRIOR_WEIGHT = 120; // seconds the previous video's ratio is worth
 
-// The values actually in use: automatic ones, or the user's own.
-function silenceSettings(config, autoThreshold, silentFor = 0, ahead = Infinity) {
-    const maxSkipSpeed = lookup(BUFFER_SKIP_SPEEDS, ahead);
-    if (config.autoSilence === false) {
-        return {
-            threshold: config.threshold,
-            silenceDuration: config.silenceDuration,
-            skipSpeed: Math.min(config.skipSpeed, maxSkipSpeed)
-        };
-    }
+// The values actually in use: automatic ones, or the user's own. `untilVoice`, if the
+// audio ahead is known, tells the seconds of silence left below a given threshold.
+function silenceSettings(config, autoThreshold, silentFor = 0, ahead = Infinity, untilVoice = null) {
+    const manual = config.autoSilence === false;
+    const threshold = manual ? config.threshold : autoThreshold ?? config.threshold;
+    const autoSpeed = untilVoice ? Infinity : lookup(AUTO_SKIP_SPEEDS, silentFor);
     return {
-        threshold: autoThreshold ?? config.threshold,
-        silenceDuration: AUTO_SILENCE_DURATION,
-        skipSpeed: Math.min(lookup(AUTO_SKIP_SPEEDS, silentFor), maxSkipSpeed)
+        threshold,
+        silenceDuration: manual ? config.silenceDuration : AUTO_SILENCE_DURATION,
+        skipSpeed: Math.min(
+            manual ? config.skipSpeed : autoSpeed,
+            lookup(BUFFER_SKIP_SPEEDS, ahead),
+            untilVoice ? lookup(VOICE_SKIP_SPEEDS, untilVoice(threshold)) : Infinity
+        )
     };
 }
 

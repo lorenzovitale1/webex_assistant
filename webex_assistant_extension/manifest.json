@@ -29,12 +29,36 @@
     {
       "matches": [
         "*://*.webex.com/*",
+        "*://*.sharepoint.com/*"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": [
+        "buffer-hook.js"
+      ]
+    },
+    {
+      "matches": [
+        "*://*.webex.com/*",
+        "*://*.sharepoint.com/*",
+        "*://*.ceda.polimi.it/*"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "js": [
+        "silence.js",
+        "lookahead.js"
+      ]
+    },
+    {
+      "matches": [
+        "*://*.webex.com/*",
         "*://*.sharepoint.com/*",
         "*://*.ceda.polimi.it/*"
       ],
       "all_frames": true,
       "js": [
-        "silence.js",
         "time-pill.js",
         "content.js"
       ]

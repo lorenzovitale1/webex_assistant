@@ -28,7 +28,7 @@ For Webex, Microsoft Stream (SharePoint) and RecMan Polimi.
 
 ### Skip the pauses, not the words
 
-It tells room noise from the lecturer's voice on its own, so there is nothing to set up. During pauses the video speeds up, then returns to your speed **as soon as** the lecturer speaks again. The longer the pause, the faster it goes: 4×, 8× after 4 seconds, 16× after 15. On a slow connection it holds back to avoid freezing the video.
+It tells room noise from the lecturer's voice on its own, so there is nothing to set up. It listens to the part of the video already loaded, so it knows how long each pause is: it speeds up to 16× and slows down **just before** the lecturer speaks again, without cutting words off. On a slow connection it holds back to avoid freezing the video.
 
 <p align="center"><img src="docs/screenshots/en/02-skip-silences.png" alt="The silence settings in automatic mode" width="780"></p>
 
@@ -95,7 +95,7 @@ For anything else, [open an issue](https://github.com/lorenzovitale1/webex_assis
 
 ## Privacy
 
-Your settings and email stay on your device (`chrome.storage.local`). Audio is analyzed in the browser as it plays: it is never recorded or sent anywhere. No servers, no tracking.
+Your settings and email stay on your device (`chrome.storage.local`). Audio is analyzed in the browser, only while silence skipping is on: it is never recorded or sent anywhere. No servers, no tracking.
 
 The extension only runs on `*.webex.com`, `*.sharepoint.com` and `*.ceda.polimi.it`.
 
@@ -112,6 +112,7 @@ Manifest V3, plain JavaScript, no frameworks or dependencies.
 | [manifest.json](webex_assistant_extension/manifest.json) | Permissions and supported sites |
 | [content.js](webex_assistant_extension/content.js) | Video detection, audio, speed, dark mode and login |
 | [silence.js](webex_assistant_extension/silence.js) | Automatic threshold, skip speed and time estimate |
+| [buffer-hook.js](webex_assistant_extension/buffer-hook.js), [lookahead.js](webex_assistant_extension/lookahead.js) | Reading the audio already loaded, to know when a pause ends |
 | [time-pill.js](webex_assistant_extension/time-pill.js) | Time left pill in the player |
 | [popup.html](webex_assistant_extension/popup.html), [popup.js](webex_assistant_extension/popup.js) | Popup interface |
 | [_locales](webex_assistant_extension/_locales) | English and Italian texts |

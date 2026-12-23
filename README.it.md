@@ -28,7 +28,7 @@ Per Webex, Microsoft Stream (SharePoint) e RecMan Polimi.
 
 ### Salta le pause, non le parole
 
-Riconosce da sola il rumore dell'aula e la voce del docente: non devi regolare nulla. Durante le pause il video accelera, poi torna alla tua velocità **appena** il docente ricomincia a parlare. Più la pausa è lunga, più accelera: 4×, 8× dopo 4 secondi, 16× dopo 15. Con una connessione lenta si trattiene, per non bloccare il video.
+Riconosce da sola il rumore dell'aula e la voce del docente: non devi regolare nulla. Ascolta la parte di video già caricata, quindi sa quanto dura ogni pausa: accelera fino a 16× e rallenta **poco prima** che il docente torni a parlare, senza tagliare le parole. Con una connessione lenta si trattiene, per non bloccare il video.
 
 <p align="center"><img src="docs/screenshots/it/02-salta-i-silenzi.png" alt="Il pannello dei silenzi in modalità automatica" width="780"></p>
 
@@ -95,7 +95,7 @@ Per tutto il resto, [apri una segnalazione](https://github.com/lorenzovitale1/we
 
 ## Privacy
 
-Le impostazioni e l'email restano sul tuo dispositivo (`chrome.storage.local`). L'audio è analizzato al momento nel browser: non viene registrato né inviato. Nessun server, nessun tracciamento.
+Le impostazioni e l'email restano sul tuo dispositivo (`chrome.storage.local`). L'audio è analizzato nel browser, solo quando il salto dei silenzi è attivo: non viene registrato né inviato. Nessun server, nessun tracciamento.
 
 L'estensione si attiva solo su `*.webex.com`, `*.sharepoint.com` e `*.ceda.polimi.it`.
 
@@ -112,6 +112,7 @@ Manifest V3, JavaScript senza framework né dipendenze.
 | [manifest.json](webex_assistant_extension/manifest.json) | Permessi e siti supportati |
 | [content.js](webex_assistant_extension/content.js) | Rilevamento del video, audio, velocità, modalità scura e login |
 | [silence.js](webex_assistant_extension/silence.js) | Soglia automatica, velocità di skip e stima del tempo |
+| [buffer-hook.js](webex_assistant_extension/buffer-hook.js), [lookahead.js](webex_assistant_extension/lookahead.js) | Lettura dell'audio già caricato, per sapere quando finisce una pausa |
 | [time-pill.js](webex_assistant_extension/time-pill.js) | Pillola del tempo rimanente nel player |
 | [popup.html](webex_assistant_extension/popup.html), [popup.js](webex_assistant_extension/popup.js) | Interfaccia del popup |
 | [_locales](webex_assistant_extension/_locales) | Testi in italiano e in inglese |
