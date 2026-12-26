@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { silenceSettings, AutoThreshold, SilenceSkipper } = require('../webex_assistant_extension/silence.js');
-const { LEVEL_RATE, LEVEL_STEP, audioTrack, audioStart, audioLevels, AudioTimeline } =
+const { LEVEL_RATE, LEVEL_STEP, audioTrack, audioStart, audioDuration, audioLevels, fillStart, AudioTimeline } =
     require('../webex_assistant_extension/lookahead.js');
 
 // --- A minimal fragmented MP4 ---
@@ -25,6 +25,28 @@ test('finds the audio track and when a segment starts', () => {
     assert.deepEqual(track, { id: 2, timescale: 48000, headerEnd: init.length });
     assert.equal(audioStart(view(media), track), 30);
     assert.equal(audioStart(view(init, media), track), 30); // Webex sends them together
+});
+
+test('finds how much audio a segment holds, wherever its durations are', () => {
+    const track = { id: 2, timescale: 48000 };
+    const segment = (tfhd, ...truns) => view(box('moof',
+        box('traf', box('tfhd', u32(0, 1)), box('trun', u32(0, 999))), // video
+        box('traf', box('tfhd', tfhd), ...truns.map((trun) => box('trun', trun)))));
+    const usual = view(box('moov', box('mvex', box('trex', u32(0, 1, 1, 5, 0, 0)), box('trex', u32(0, 2, 1, 1024, 0, 0)))));
+    const none = view(box('moov'));
+
+    // In the initialization segment, in the fragment, or for each sample
+    assert.equal(audioDuration(segment(u32(0, 2), u32(0, 94)), track, usual), 94 * 1024 / 48000);
+    assert.equal(audioDuration(segment(u32(0x2 | 0x8, 2, 1, 2048), u32(0, 10), u32(0, 5)), track, usual), 15 * 2048 / 48000);
+    assert.equal(audioDuration(segment(u32(0, 2), u32(0x1 | 0x100 | 0x200, 2, 80, 1000, 7, 1400, 7)), track, usual), 2400 / 48000);
+    assert.equal(audioDuration(segment(u32(0, 2), u32(0, 94)), track, none), 0);
+});
+
+test('levels missing at the start of a segment do not move the others', () => {
+    const levels = Float32Array.of(1, 2, 3);
+    assert.deepEqual([...fillStart(levels, 2112 / LEVEL_RATE)], [1, 1, 1, 2, 3]);
+    assert.equal(fillStart(levels, 0), levels);
+    assert.equal(fillStart(levels, -1), levels); // duration not known
 });
 
 test('ignores what is not audio in an MP4', () => {

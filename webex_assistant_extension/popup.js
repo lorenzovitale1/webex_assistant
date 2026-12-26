@@ -12,7 +12,7 @@
  * attribution: "Based on Polimi Webex Assistant by Lorenzo Vitale".
  */
 
-const msg = chrome.i18n.getMessage;
+const msg = (...args) => chrome.i18n.getMessage(...args); // Safari needs it called on chrome.i18n
 
 // Chrome fills in __MSG_name__ only in the manifest and CSS: do the same for popup.html
 function translatePage() {

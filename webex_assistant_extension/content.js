@@ -329,9 +329,14 @@ function formatTimeContent(totalSeconds) {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 }
 
+// The timeline of the audio already loaded. Some players put the address in a <source>.
+function loadedAudio() {
+    return audioTimelines.get(currentVideo.src || currentVideo.currentSrc);
+}
+
 // The timeline of the audio already loaded, if it covers the current position
 function audioAhead() {
-    const timeline = audioTimelines.get(currentVideo.src);
+    const timeline = loadedAudio();
     return timeline?.levelAt(currentVideo.currentTime) === undefined ? null : timeline;
 }
 
@@ -352,7 +357,8 @@ function averageSkipSpeed() {
 }
 
 function silenceRatio() {
-    return config.silenceSkip && isAudioConnected ? skipper.ratio : 0;
+    const canSkip = isAudioConnected && (!IS_SAFARI || loadedAudio());
+    return config.silenceSkip && canSkip ? skipper.ratio : 0;
 }
 
 function setActualSpeed(video, speed) {
@@ -408,20 +414,29 @@ function setupAudioMonitoring(video) {
 function connectNodes(video) {
     if (isAudioConnected) return;
     try {
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 512;
-        analyser.smoothingTimeConstant = 0.1; // Makes the graph reactive
+        if (IS_SAFARI) {
+            // Safari gives no sound here for what players stream, only zeros that would all
+            // pass for silence, and stutters on the rest. Only the audio heard ahead is used:
+            // the video keeps its own sound, and this silent source just drives the clock.
+            source = audioCtx.createConstantSource();
+            source.offset.value = 0;
+            source.start();
+        } else {
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 512;
+            analyser.smoothingTimeConstant = 0.1; // Makes the graph reactive
 
-        source = audioCtx.createMediaElementSource(video);
-        source.connect(analyser);
-        analyser.connect(audioCtx.destination);
+            source = audioCtx.createMediaElementSource(video);
+            source.connect(analyser);
+            analyser.connect(audioCtx.destination);
+        }
 
         // Clocked by the audio itself: requestAnimationFrame and timers stop or slow
         // down when the tab is in background, leaving the video stuck at skip speed.
         // Deprecated, but AudioWorklet needs a separate module that page CSPs may block.
         audioTicker = audioCtx.createScriptProcessor(512, 1, 1);
         audioTicker.onaudioprocess = () => monitorAudio(video);
-        analyser.connect(audioTicker);
+        (analyser ?? source).connect(audioTicker);
         audioTicker.connect(audioCtx.destination);
         isAudioConnected = true;
         console.log("Polimi Webex Assistant: Silence Skipper Started.");
@@ -448,7 +463,7 @@ function currentLevel() {
 }
 
 function monitorAudio(video) {
-    if (!config.silenceSkip || !analyser || video.paused) return;
+    if (!config.silenceSkip || !isAudioConnected || video.paused) return;
 
     if (video.seeking) {
         // The user moved elsewhere: what we knew about the current silence is void
@@ -459,6 +474,12 @@ function monitorAudio(video) {
     // The audio being played follows the player's volume, so levels change with it.
     // The one heard ahead does not, and works even with the volume off.
     const timeline = audioAhead();
+    if (IS_SAFARI && !timeline) {
+        // Nothing to listen to: better not to skip than to skip the voice
+        lastLevel = 0;
+        cancelSkip(video);
+        return;
+    }
     const scale = timeline ?? (video.muted ? 0 : video.volume);
     if (scale !== lastScale) {
         lastScale = scale;

@@ -88,10 +88,25 @@ If you cloned the repository, the folder is `webex_assistant_extension`.
 
 </details>
 
+<details>
+<summary><b>Safari on Mac</b></summary>
+<br>
+
+It is not on the App Store: you build it yourself, with [Xcode](https://apps.apple.com/app/xcode/id497799835) installed.
+
+1. Clone the repository and run `safari/build.sh`.
+2. Move `safari/build/Polimi Webex Assistant.app` to Applications and open it once.
+3. In Safari, open **Settings > Advanced** and turn on **Show features for web developers**. Then, in **Settings > Developer**, turn on **Allow unsigned extensions**: Safari turns it off every time it quits.
+4. In **Settings > Extensions**, turn on Polimi Webex Assistant and allow it on the sites you use.
+
+In Safari silences are skipped only if the player loads the video in pieces (Media Source Extensions), because Safari does not let extensions listen to anything else. With other players the video stays at normal speed and everything else works.
+
+</details>
+
 ## Troubleshooting
 
 > [!IMPORTANT]
-> **Silence skipping does not start?** Click anywhere on the page or the player. Chrome only allows audio to be analyzed after an interaction.
+> **Silence skipping does not start?** Click anywhere on the page or the player. Browsers only allow audio to be analyzed after an interaction. In Safari it also depends on the player: see [Installation](#installation).
 
 For anything else, [open an issue](https://github.com/lorenzovitale1/webex_assistant/issues), in English or Italian.
 
@@ -118,6 +133,7 @@ Manifest V3, plain JavaScript, no frameworks or dependencies.
 | [time-pill.js](webex_assistant_extension/time-pill.js) | Time left pill in the player |
 | [popup.html](webex_assistant_extension/popup.html), [popup.js](webex_assistant_extension/popup.js) | Popup interface |
 | [_locales](webex_assistant_extension/_locales) | English and Italian texts |
+| [safari/build.sh](safari/build.sh) | Builds the app for Safari |
 | [tests](tests) | Tests |
 
 To add a language, copy `_locales/en` to a folder named after its [locale code](https://developer.chrome.com/docs/extensions/reference/api/i18n#locales) and translate the messages.

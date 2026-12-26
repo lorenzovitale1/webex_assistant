@@ -33,6 +33,18 @@
         return buffer;
     };
 
+    // In Safari the Webex player hands the whole video to the browser (HLS), where nothing can
+    // be heard and high speeds get stuck. Told that HLS is missing, as in Chrome, it loads the
+    // pieces itself.
+    const isSafari = navigator.vendor.startsWith('Apple');
+    if (isSafari && location.hostname.endsWith('.webex.com')
+        && MediaSource.isTypeSupported('video/mp4; codecs="avc1.4d401f,mp4a.40.2"')) {
+        const { canPlayType } = HTMLMediaElement.prototype;
+        HTMLMediaElement.prototype.canPlayType = function (type) {
+            return /mpegurl/i.test(type) ? '' : canPlayType.apply(this, arguments);
+        };
+    }
+
     const { appendBuffer } = SourceBuffer.prototype;
     SourceBuffer.prototype.appendBuffer = function (data) {
         try {
@@ -43,7 +55,7 @@
                     : data.slice(0);
                 window.postMessage({
                     type: 'polimi-webex-assistant:audio',
-                    url: urls.get(known.mediaSource),
+                    url: urls.get(known.mediaSource) ?? '', // none if given to the video as its srcObject
                     buffer: known.id,
                     offset: this.timestampOffset,
                     data: copy
