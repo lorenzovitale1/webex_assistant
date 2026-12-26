@@ -88,10 +88,25 @@ Se hai clonato la repository, la cartella è `webex_assistant_extension`.
 
 </details>
 
+<details>
+<summary><b>Safari su Mac</b></summary>
+<br>
+
+Non è sull'App Store: si compila da sé, con [Xcode](https://apps.apple.com/app/xcode/id497799835) installato.
+
+1. Clona la repository ed esegui `safari/build.sh`.
+2. Sposta `safari/build/Polimi Webex Assistant.app` in Applicazioni e aprila una volta.
+3. In Safari apri **Impostazioni > Avanzate** e attiva **Mostra funzionalità per sviluppatori web**. Poi, in **Impostazioni > Sviluppatore**, attiva **Consenti estensioni non firmate**: Safari la disattiva ogni volta che si chiude.
+4. In **Impostazioni > Estensioni** attiva Polimi Webex Assistant e consentila sui siti che usi.
+
+In Safari i silenzi vengono saltati solo se il player carica il video a pezzi (Media Source Extensions), perché Safari non lascia ascoltare altro alle estensioni. Con gli altri player il video resta a velocità normale e tutto il resto funziona.
+
+</details>
+
 ## Problemi comuni
 
 > [!IMPORTANT]
-> **Il salto dei silenzi non parte?** Fai clic in un punto qualsiasi della pagina o del player. Chrome permette di analizzare l'audio solo dopo un'interazione.
+> **Il salto dei silenzi non parte?** Fai clic in un punto qualsiasi della pagina o del player. I browser permettono di analizzare l'audio solo dopo un'interazione. In Safari dipende anche dal player: vedi [Installazione](#installazione).
 
 Per tutto il resto, [apri una segnalazione](https://github.com/lorenzovitale1/webex_assistant/issues).
 
@@ -118,6 +133,7 @@ Manifest V3, JavaScript senza framework né dipendenze.
 | [time-pill.js](webex_assistant_extension/time-pill.js) | Pillola del tempo rimanente nel player |
 | [popup.html](webex_assistant_extension/popup.html), [popup.js](webex_assistant_extension/popup.js) | Interfaccia del popup |
 | [_locales](webex_assistant_extension/_locales) | Testi in italiano e in inglese |
+| [safari/build.sh](safari/build.sh) | Compila l'app per Safari |
 | [tests](tests) | Test |
 
 </details>

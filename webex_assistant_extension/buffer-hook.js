@@ -43,7 +43,7 @@
                     : data.slice(0);
                 window.postMessage({
                     type: 'polimi-webex-assistant:audio',
-                    url: urls.get(known.mediaSource),
+                    url: urls.get(known.mediaSource) ?? '', // none if given to the video as its srcObject
                     buffer: known.id,
                     offset: this.timestampOffset,
                     data: copy

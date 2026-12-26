@@ -21,6 +21,9 @@ const LEVEL_WINDOW = 512; // samples measured, the same as the analyser in conte
 const LEVEL_HOP = 1024; // samples between two measures
 const LEVEL_STEP = LEVEL_HOP / LEVEL_RATE; // seconds
 
+// safari-web-extension: in Safari, webkit-extension: in other WebKit apps
+const IS_SAFARI = typeof chrome !== 'undefined' && /^(safari-web|webkit)-extension:/.test(chrome.runtime.getURL(''));
+
 const LOOK_AHEAD = 2; // seconds; further away, the voice does not matter yet
 
 // --- MP4: just what is needed to know where a piece of audio goes ---
@@ -86,6 +89,38 @@ function audioStart(view, track) {
     return null;
 }
 
+// How much audio there is in a media segment, in seconds, 0 if it does not say.
+// `header` is the initialization segment, for the durations given once for all.
+function audioDuration(view, track, header) {
+    let total = 0, usual = 0;
+    const mvex = findBox(header, wholeFile(header), 'moov', 'mvex');
+    for (const trex of mvex ? mp4Boxes(header, mvex.body, mvex.end) : []) {
+        if (trex.type === 'trex' && header.getUint32(trex.body + 4) === track.id) usual = header.getUint32(trex.body + 12);
+    }
+    for (const moof of mp4Boxes(view, 0, view.byteLength)) {
+        if (moof.type !== 'moof') continue;
+        for (const traf of mp4Boxes(view, moof.body, moof.end)) {
+            const tfhd = traf.type === 'traf' && findBox(view, traf, 'tfhd');
+            if (!tfhd || view.getUint32(tfhd.body + 4) !== track.id) continue;
+            const given = view.getUint32(tfhd.body);
+            const skip = (given & 0x1 ? 8 : 0) + (given & 0x2 ? 4 : 0);
+            const each = given & 0x8 ? view.getUint32(tfhd.body + 8 + skip) : usual;
+            for (const trun of mp4Boxes(view, traf.body, traf.end)) {
+                if (trun.type !== 'trun') continue;
+                const flags = view.getUint32(trun.body), count = view.getUint32(trun.body + 4);
+                if (!(flags & 0x100)) {
+                    total += count * each;
+                    continue;
+                }
+                const first = trun.body + 8 + (flags & 0x1 ? 4 : 0) + (flags & 0x4 ? 4 : 0);
+                const size = 4 * [0x100, 0x200, 0x400, 0x800].filter((flag) => flags & flag).length;
+                for (let i = 0; i < count; i++) total += view.getUint32(first + i * size);
+            }
+        }
+    }
+    return total / track.timescale;
+}
+
 // --- Levels ---
 
 const fftWindow = Float64Array.from({ length: LEVEL_WINDOW }, (_, i) => {
@@ -134,6 +169,17 @@ function audioLevels(samples) {
         levels[n] = sum / (LEVEL_WINDOW / 2) / 255 * 100 * 1.5;
     }
     return levels;
+}
+
+// Safari drops the first samples of every piece it decodes, about 0.04 s. Puts the levels
+// back in their place, and the first one also where they are missing: a hole would look
+// like a voice.
+function fillStart(levels, missing) {
+    const holes = Math.round(missing / LEVEL_STEP);
+    if (!(holes > 0) || !levels.length) return levels;
+    const filled = new Float32Array(holes + levels.length).fill(levels[0]);
+    filled.set(levels, holes);
+    return filled;
 }
 
 // The volume of a video along its whole length, where it is known.
@@ -197,11 +243,16 @@ async function hearAhead({ url, buffer, offset, data }) {
     for (let i = 0; i < samples.length; i++) samples[i] /= audio.numberOfChannels;
 
     if (!audioTimelines.has(url)) audioTimelines.set(url, new AudioTimeline(new AutoThreshold()));
-    audioTimelines.get(url).add(start + offset, audioLevels(samples));
+    let levels = audioLevels(samples);
+    if (IS_SAFARI) {
+        const expected = audioDuration(view, track, new DataView(track.header));
+        levels = fillStart(levels, expected - samples.length / LEVEL_RATE);
+    }
+    audioTimelines.get(url).add(start + offset, levels);
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { LEVEL_RATE, LEVEL_STEP, audioTrack, audioStart, audioLevels, AudioTimeline };
+    module.exports = { LEVEL_RATE, LEVEL_STEP, audioTrack, audioStart, audioDuration, audioLevels, fillStart, AudioTimeline };
 } else {
     let queue = Promise.resolve();
     window.addEventListener('message', (event) => {
