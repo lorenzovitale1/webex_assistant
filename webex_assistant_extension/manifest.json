@@ -10,7 +10,8 @@
   "host_permissions": [
     "*://*.webex.com/*",
     "*://*.sharepoint.com/*",
-    "*://*.ceda.polimi.it/*"
+    "*://*.ceda.polimi.it/*",
+    "*://onlineservices.polimi.it/recman_frontend/*"
   ],
   "action": {
     "default_popup": "popup.html",
@@ -42,7 +43,8 @@
       "matches": [
         "*://*.webex.com/*",
         "*://*.sharepoint.com/*",
-        "*://*.ceda.polimi.it/*"
+        "*://*.ceda.polimi.it/*",
+        "*://onlineservices.polimi.it/recman_frontend/*"
       ],
       "all_frames": true,
       "run_at": "document_start",
@@ -55,7 +57,8 @@
       "matches": [
         "*://*.webex.com/*",
         "*://*.sharepoint.com/*",
-        "*://*.ceda.polimi.it/*"
+        "*://*.ceda.polimi.it/*",
+        "*://onlineservices.polimi.it/recman_frontend/*"
       ],
       "all_frames": true,
       "js": [
@@ -72,7 +75,8 @@
       "matches": [
         "*://*.webex.com/*",
         "*://*.sharepoint.com/*",
-        "*://*.ceda.polimi.it/*"
+        "*://*.ceda.polimi.it/*",
+        "*://onlineservices.polimi.it/*"
       ]
     }
   ]

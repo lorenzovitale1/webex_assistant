@@ -39,8 +39,10 @@ function injectDarkModeStyle() {
         /* === POLIMI DARK MODE === */
         html.${DARK_MODE_CLASS} {
             filter: invert(1) hue-rotate(180deg) !important;
-            background-color: #111 !important;
+            background-color: #fff !important; /* inverted too: black under short pages */
+            scrollbar-color: #555 #111;
         }
+        html.${DARK_MODE_CLASS} body { scrollbar-color: auto; }
 
         /* Re-invert: video and canvas (they must be shown as they are) */
         html.${DARK_MODE_CLASS} video,
@@ -83,6 +85,15 @@ function injectDarkModeStyle() {
         html.${DARK_MODE_CLASS} .addons-toolBar-css,
         html.${DARK_MODE_CLASS} .ui-widget-header {
             background-color: #c8c8c8 !important;
+        }
+
+        /* FIX RecMan - Bars with white text on a color: shown as they are, with their flag */
+        html.${DARK_MODE_CLASS} #policontext,
+        html.${DARK_MODE_CLASS} .polifooter {
+            filter: invert(1) hue-rotate(180deg) !important;
+        }
+        html.${DARK_MODE_CLASS} #policontext img {
+            filter: none !important;
         }
 
         /* FIX RecMan - Alternating rows .pari: light gray -> almost black after inversion.
@@ -134,7 +145,7 @@ function applyDarkMode(enabled) {
         isDomainEnabled = config.darkModeWebex !== false;
     } else if (host.includes("sharepoint.com")) {
         isDomainEnabled = false;
-    } else if (host.includes("ceda.polimi.it")) {
+    } else if (host.includes("polimi.it")) { // RecMan
         isDomainEnabled = config.darkModeRecMan !== false;
     }
 

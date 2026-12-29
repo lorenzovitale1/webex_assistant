@@ -99,7 +99,7 @@ Per tutto il resto, [apri una segnalazione](https://github.com/lorenzovitale1/we
 
 Le impostazioni e l'email restano sul tuo dispositivo (`chrome.storage.local`). L'audio è analizzato nel browser, solo quando il salto dei silenzi è attivo: non viene registrato né inviato. Nessun server, nessun tracciamento.
 
-L'estensione si attiva solo su `*.webex.com`, `*.sharepoint.com` e `*.ceda.polimi.it`.
+L'estensione si attiva solo su `*.webex.com`, `*.sharepoint.com`, `*.ceda.polimi.it` e `onlineservices.polimi.it/recman_frontend`.
 
 ## Per chi sviluppa
 

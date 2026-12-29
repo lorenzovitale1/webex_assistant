@@ -99,7 +99,7 @@ For anything else, [open an issue](https://github.com/lorenzovitale1/webex_assis
 
 Your settings and email stay on your device (`chrome.storage.local`). Audio is analyzed in the browser, only while silence skipping is on: it is never recorded or sent anywhere. No servers, no tracking.
 
-The extension only runs on `*.webex.com`, `*.sharepoint.com` and `*.ceda.polimi.it`.
+The extension only runs on `*.webex.com`, `*.sharepoint.com`, `*.ceda.polimi.it` and `onlineservices.polimi.it/recman_frontend`.
 
 ## For developers
 
